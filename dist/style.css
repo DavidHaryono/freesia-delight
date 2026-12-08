@@ -58,7 +58,7 @@ body:has(.showcase[data-product="asinan"]) .site-header { background: var(--asin
 .wordmark small { font-size: .83rem; line-height: 1.25; margin-top: .25rem; font-weight: 600; }
 .site-nav { display: flex; gap: clamp(1.15rem, 3.4vw, 3.3rem); font-weight: 550; }
 .site-nav a { text-decoration: none; padding-block: .65rem; }
-.site-nav a:hover { text-decoration: underline; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; }
 
 .showcase {
   --flavor: var(--nastar-stage);
@@ -143,6 +143,9 @@ h1 { font-size: clamp(2.4rem, 3.55vw, 4.25rem); line-height: .98; text-wrap: ini
 .section-heading { display: grid; grid-template-columns: 1.4fr 1fr; align-items: end; column-gap: 2rem; row-gap: .8rem; margin-bottom: 2rem; }
 h2 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
 .section-heading p { max-width: 42ch; margin-bottom: .15rem; }
+.catalog-page .menu { padding-top: clamp(2.75rem, 6vw, 5.75rem); }
+.catalog-page .menu h1 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
+.image-note { display: block; margin-top: .5rem; font-size: .875rem; }
 .featured-menu { display: grid; grid-template-columns: 1.24fr 1fr 1fr; column-gap: clamp(.85rem, 2vw, 2rem); }
 .product { min-width: 0; }
 .product img { width: 100%; height: clamp(12rem, 24vw, 23rem); object-fit: cover; background: var(--cream); }
@@ -151,12 +154,12 @@ h2 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
 .product-info p { margin-top: .35rem; }
 .product-action { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .9rem; margin-top: .65rem; }
 .product-action a { min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--green); font-weight: 650; }
-.cookies { display: grid; grid-template-columns: 1fr 2fr; align-items: start; gap: 1.5rem 2rem; margin-top: clamp(2.35rem, 5.5vw, 5.5rem); }
+.cookies { margin-top: clamp(2.35rem, 5.5vw, 5.5rem); }
 .cookies h3 { font-size: clamp(1.65rem, 3.6vw, 3.5rem); }
-.cookie-list { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.35rem; list-style: none; padding: 0; }
-.cookie-list a { display: grid; grid-template-columns: 3.75rem 1fr; align-items: center; gap: .8rem; padding-block: .35rem; text-decoration: none; }
+.cookie-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem clamp(.75rem, 1.6vw, 1.5rem); list-style: none; padding: 0; margin-top: 1.15rem; }
+.cookie-list a { display: grid; gap: .55rem; text-decoration: none; }
 .cookie-list a:hover strong { text-decoration: underline; }
-.cookie-list img { aspect-ratio: 1; object-fit: cover; }
+.cookie-list img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; }
 .cookie-list strong, .cookie-list small { display: block; }
 .cookie-list small { font-size: .9rem; }
 
@@ -212,7 +215,7 @@ h2 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
   .header-inner { min-height: 0; grid-template-columns: 1fr 1fr; gap: 0 .7rem; padding-top: .75rem; }
   .header-inner .button { min-height: 2.65rem; padding-inline: .65rem; font-size: .88rem; }
   .wordmark span { font-size: 2.25rem; }
-  .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; gap: 1.9rem; }
+  .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; gap: clamp(1rem, 5vw, 1.9rem); }
   .site-nav a { padding-block: .65rem .7rem; }
   .showcase-layout { grid-template-columns: 1fr; row-gap: .35rem; min-height: 0; }
   .showcase-copy { padding-block: 1rem 0; }
@@ -233,7 +236,7 @@ h2 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
   .slide-controls .step-button:first-child, .slide-controls .next-slide { margin: 0; }
   .slide-controls [data-slide] { min-width: 2.65rem; min-height: 2.65rem; }
   .slide-controls img { width: 2.25rem; height: 2.25rem; }
-  .section-heading, .preorder, .hamper, .cookies { grid-template-columns: 1fr; }
+  .section-heading, .preorder, .hamper { grid-template-columns: 1fr; }
   .section-heading { margin-bottom: 1.15rem; }
   .featured-menu { grid-template-columns: 1fr 1fr; gap: 1.2rem .8rem; }
   .featured-menu .product:first-child { grid-column: 1 / -1; }
@@ -241,8 +244,8 @@ h2 { font-size: clamp(2.85rem, 6vw, 6.75rem); line-height: .94; }
   .featured-menu .product:first-child img { height: clamp(13rem, 59vw, 22rem); }
   .product-info { padding-top: .7rem; }
   .product-info p { font-size: .94rem; }
-  .cookie-list { gap: .4rem .65rem; }
-  .cookie-list a { grid-template-columns: 2.75rem 1fr; gap: .5rem; font-size: .92rem; }
+  .cookie-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .8rem; }
+  .cookie-list a { gap: .45rem; font-size: .92rem; }
   .cookie-list small { font-size: .83rem; }
   .hamper-photo { aspect-ratio: 1.22; }
   .hamper-copy { grid-row: 1; padding: 2.25rem var(--gutter); }
