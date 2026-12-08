@@ -386,7 +386,6 @@
         if (scene.poster.naturalWidth > 0) scene.root.removeAttribute("data-image-error");
       });
       scene.poster.addEventListener("error", checkPosterError);
-      if (scene.poster.complete && scene.poster.naturalWidth === 0) checkPosterError();
     }
   }
 
