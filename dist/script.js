@@ -56,15 +56,483 @@
     },
   ];
 
+  const WA_RECIPIENT = "6285293468000";
+  const CART_STORAGE_KEY = "freesia_delight_cart_v1";
+
+  function waHref(message) {
+    return `https://wa.me/${WA_RECIPIENT}?text=${encodeURIComponent(message)}`;
+  }
+
+  function formatRupiah(amount) {
+    return `Rp${Math.round(amount).toLocaleString("id-ID")}`;
+  }
+
+  const catalogProducts = {
+    "nastar": { id: "nastar", name: "Golden Pineapple Nastar", unit: "per box", priceInt: 150000 },
+    "pukis": { id: "pukis", name: "Pukis Wijsman", unit: "isi 6 pcs", priceInt: 60000 },
+    "asinan": { id: "asinan", name: "Asinan Buah Segar", unit: "500 ml", priceInt: 85000 },
+    "nastar-box": { id: "nastar-box", name: "Nastar Box", unit: "per box", priceInt: 150000 },
+    "kacang": { id: "kacang", name: "Kue Kacang", unit: "per toples", priceInt: 135000 },
+  };
+
+  const hamperCookies = {
+    "kastengel": { name: "Kastengel", short: "Kastengel", series: "noel", img: "assets/kastengel-photo.webp" },
+    "nastar-box": { name: "Nastar", short: "Nastar", series: "noel", img: "assets/nastar-box-photo.webp" },
+    "chocolate-rum": { name: "Chocolate Rum", short: "Choco Rum", series: "noel", img: "assets/chocolate-rum-photo.webp" },
+    "palm-cheese": { name: "Palm Cheese", short: "Palm Cheese", series: "merry", img: "assets/palm-cheese-photo.webp" },
+    "putri-salju": { name: "Putri Salju", short: "Putri Salju", series: "merry", img: "assets/putri-salju-photo.webp" },
+    "kue-kismis": { name: "Kue Kismis", short: "Kue Kismis", series: "merry", img: "assets/kue-kacang-photo.webp" },
+    "choco-butter": { name: "Chocolate Butter Cookies", short: "Choco Butter", series: "merry", img: "assets/chocolate-rum-photo.webp" },
+    "kue-kenari": { name: "Kue Kenari", short: "Kue Kenari", series: "merry", img: "assets/kue-kacang-photo.webp" },
+  };
+
+  const hamperTiers = {
+    classic: {
+      label: "Classic",
+      boxes: {
+        2: { name: "Petit", desc: "Box of 2", base: 180000, step: 20000, maxListedNoel: 2 },
+        3: { name: "Medium", desc: "Box of 3", base: 320000, step: 25000, maxListedNoel: 2 },
+        4: { name: "Large", desc: "Box of 4", base: 340000, step: 20000, maxListedNoel: 2 },
+      },
+    },
+    premium: {
+      label: "Premium Wijsman",
+      boxes: {
+        2: { name: "Petit", desc: "Box of 2", base: 220000, step: 20000, maxListedNoel: 2 },
+        3: { name: "Medium", desc: "Box of 3", base: 380000, step: 25000, maxListedNoel: 2 },
+        4: { name: "Large", desc: "Box of 4", base: 420000, step: 20000, maxListedNoel: 2 },
+      },
+    },
+  };
+
+  function evaluateHamperConfig(tierKey, boxSize, cookieIds) {
+    const tier = hamperTiers[tierKey];
+    const size = Number(boxSize);
+    const box = tier?.boxes?.[size];
+    if (!tier || !box || !Array.isArray(cookieIds) || cookieIds.length !== size) return null;
+
+    const validIds = [];
+    let noel = 0;
+    let merry = 0;
+    for (const id of cookieIds) {
+      if (typeof id !== "string" || !hamperCookies[id]) return null;
+      validIds.push(id);
+      if (hamperCookies[id].series === "noel") noel++;
+      else merry++;
+    }
+
+    const sortedIds = [...validIds].sort();
+    const counts = new Map();
+    for (const id of sortedIds) counts.set(id, (counts.get(id) || 0) + 1);
+    const summary = [...counts.entries()].map(([id, n]) => `${n}x ${hamperCookies[id].name}`).join(", ");
+    const unitPrice = box.base + box.step * noel;
+    const isCustomNoel = noel > box.maxListedNoel;
+    const configKey = `hamper:${tierKey}:${size}:${sortedIds.join(",")}`;
+
+    return {
+      tierKey,
+      tierLabel: tier.label,
+      boxSize: size,
+      boxDesc: box.desc,
+      cookies: sortedIds,
+      noel,
+      merry,
+      mix: `${noel} Noel, ${merry} Merry`,
+      summary,
+      unitPrice,
+      isCustomNoel,
+      configKey,
+    };
+  }
+
   function orderHref(product) {
-    const message = `Halo Freesia Delight! Apakah ${product.name} tersedia untuk Sabtu mendatang? Saya ingin memesan. Terima kasih.`;
-    return `https://wa.me/6285293468000?text=${encodeURIComponent(message)}`;
+    if (!catalogProducts[product.id]) {
+      return waHref(`Halo Freesia Delight! Boleh minta info harga dan ketersediaan ${product.name} untuk Sabtu mendatang? Terima kasih.`);
+    }
+    return waHref(`Halo Freesia Delight! Apakah ${product.name} tersedia untuk Sabtu mendatang? Saya ingin memesan. Terima kasih.`);
   }
 
   for (const link of document.querySelectorAll("a[data-order-product]")) {
     const product = products.find(({ id }) => id === link.dataset.orderProduct);
     if (product) link.href = orderHref(product);
   }
+
+  function initCart() {
+    const openButtons = [...document.querySelectorAll("[data-cart-open]")];
+    const countBadges = [...document.querySelectorAll("[data-cart-count]")];
+    const drawer = document.querySelector("#cart-drawer");
+    const backdrop = document.querySelector("[data-cart-backdrop]");
+    const closeBtn = drawer?.querySelector("[data-cart-close]");
+    const listEl = drawer?.querySelector("[data-cart-list]");
+    const emptyEl = drawer?.querySelector("[data-cart-empty]");
+    const summaryCountEl = drawer?.querySelector("[data-cart-summary-count]");
+    const fieldsEl = drawer?.querySelector("[data-cart-checkout-fields]");
+    const footerEl = drawer?.querySelector("[data-cart-footer]");
+    const subtotalEl = drawer?.querySelector("[data-cart-subtotal]");
+    const checkoutLink = drawer?.querySelector("[data-cart-checkout]");
+    const clearBtn = drawer?.querySelector("[data-cart-clear]");
+    const liveEl = drawer?.querySelector("[data-cart-live]");
+    const toastEl = document.querySelector("[data-cart-toast]");
+    const nameInput = drawer?.querySelector("[data-cart-name]");
+    const noteInput = drawer?.querySelector("[data-cart-note]");
+    const fulfillmentRadios = drawer ? [...drawer.querySelectorAll('input[name="cart-fulfillment"]')] : [];
+
+    let items = [];
+    let lastTrigger = null;
+    let toastTimer = 0;
+
+    function clampQty(n) {
+      const parsed = Number.parseInt(n, 10);
+      if (!Number.isFinite(parsed) || parsed < 1) return 1;
+      return Math.min(99, parsed);
+    }
+
+    function hydrateItem(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const qty = clampQty(raw.qty);
+      if (raw.type === "product" && typeof raw.id === "string" && catalogProducts[raw.id]) {
+        const prod = catalogProducts[raw.id];
+        return {
+          key: `product:${prod.id}`,
+          type: "product",
+          id: prod.id,
+          name: prod.name,
+          meta: prod.unit,
+          unitPrice: prod.priceInt,
+          qty,
+        };
+      }
+      if (raw.type === "hamper") {
+        const evald = evaluateHamperConfig(raw.tier, raw.boxSize, raw.cookies);
+        if (!evald) return null;
+        return {
+          key: evald.configKey,
+          type: "hamper",
+          tier: evald.tierKey,
+          boxSize: evald.boxSize,
+          cookies: evald.cookies,
+          name: `Hampers ${evald.tierLabel} (${evald.boxDesc})`,
+          meta: `${evald.mix} · ${evald.summary}`,
+          waDetail: `${evald.tierLabel}, ${evald.boxDesc}, ${evald.mix}: ${evald.summary}`,
+          unitPrice: evald.unitPrice,
+          isCustomNoel: evald.isCustomNoel,
+          qty,
+        };
+      }
+      return null;
+    }
+
+    function loadCart() {
+      const merged = new Map();
+      try {
+        const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const list = Array.isArray(parsed?.items) ? parsed.items : Array.isArray(parsed) ? parsed : [];
+          for (const entry of list) {
+            const hydrated = hydrateItem(entry);
+            if (!hydrated) continue;
+            const existing = merged.get(hydrated.key);
+            if (existing) existing.qty = clampQty(existing.qty + hydrated.qty);
+            else merged.set(hydrated.key, hydrated);
+          }
+        }
+      } catch {
+        // Ignore corrupt or inaccessible localStorage cleanly
+      }
+      items = [...merged.values()];
+    }
+
+    function saveCart() {
+      try {
+        const serialized = items.map((item) => {
+          if (item.type === "product") {
+            return { type: "product", id: item.id, qty: item.qty };
+          }
+          return {
+            type: "hamper",
+            tier: item.tier,
+            boxSize: item.boxSize,
+            cookies: item.cookies,
+            qty: item.qty,
+          };
+        });
+        window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify({ v: 1, items: serialized }));
+      } catch {
+        // Keep in-memory cart usable if storage is unavailable
+      }
+    }
+
+    function getFulfillment() {
+      return fulfillmentRadios.find((r) => r.checked)?.value || "Ambil sendiri";
+    }
+
+    function getSubtotal() {
+      return items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+    }
+
+    function getTotalCount() {
+      return items.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function buildCartWhatsAppHref() {
+      if (!items.length) {
+        return waHref("Halo Freesia Delight! Boleh minta info menu yang tersedia untuk Sabtu mendatang? Terima kasih.");
+      }
+
+      const lines = [
+        "Halo Freesia Delight! Apakah pesanan berikut tersedia untuk Sabtu mendatang?",
+        "",
+      ];
+
+      for (const item of items) {
+        const lineTotal = item.unitPrice * item.qty;
+        if (item.type === "hamper") {
+          lines.push(`- ${item.qty}x ${item.name} — ${formatRupiah(lineTotal)}${item.isCustomNoel ? " (estimasi)" : ""}`);
+          lines.push(`  Isi (${item.waDetail})`);
+        } else {
+          lines.push(`- ${item.qty}x ${item.name} (${item.meta}) — ${formatRupiah(lineTotal)}`);
+        }
+      }
+
+      lines.push("");
+      lines.push(`Subtotal: ${formatRupiah(getSubtotal())}`);
+      lines.push(`Penerimaan: ${getFulfillment()}`);
+
+      const customerName = nameInput?.value.trim() || "";
+      const customerNote = noteInput?.value.trim() || "";
+      if (customerName) lines.push(`Nama: ${customerName}`);
+      if (customerNote) lines.push(`Catatan: ${customerNote}`);
+
+      lines.push("");
+      lines.push("Mohon konfirmasi ketersediaan dan total akhirnya ya. Terima kasih!");
+
+      return waHref(lines.join("\n"));
+    }
+
+    function announce(message) {
+      if (liveEl) liveEl.textContent = message;
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2400);
+    }
+
+    function syncCheckoutHref() {
+      if (checkoutLink) checkoutLink.href = buildCartWhatsAppHref();
+    }
+
+    function renderCart() {
+      const totalCount = getTotalCount();
+      const subtotal = getSubtotal();
+
+      for (const badge of countBadges) badge.textContent = String(totalCount);
+      for (const btn of openButtons) {
+        btn.setAttribute("aria-label", `Buka keranjang, ${totalCount} item`);
+      }
+
+      if (summaryCountEl) summaryCountEl.textContent = `${totalCount} item`;
+      if (subtotalEl) subtotalEl.textContent = formatRupiah(subtotal);
+
+      const isEmpty = items.length === 0;
+      if (emptyEl) emptyEl.hidden = !isEmpty;
+      if (listEl) listEl.hidden = isEmpty;
+      if (fieldsEl) fieldsEl.hidden = isEmpty;
+      if (footerEl) footerEl.hidden = isEmpty;
+
+      if (listEl) {
+        listEl.innerHTML = "";
+        for (const item of items) {
+          const li = document.createElement("li");
+          li.className = "cart-item";
+          li.dataset.cartKey = item.key;
+
+          const top = document.createElement("div");
+          top.className = "cart-item-top";
+
+          const info = document.createElement("div");
+          const titleEl = document.createElement("p");
+          titleEl.className = "cart-item-title";
+          titleEl.textContent = item.name;
+          const metaEl = document.createElement("p");
+          metaEl.className = "cart-item-meta";
+          metaEl.textContent = `${item.meta} · ${formatRupiah(item.unitPrice)}`;
+          info.append(titleEl, metaEl);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "cart-item-remove";
+          removeBtn.dataset.cartRemove = item.key;
+          removeBtn.textContent = "Hapus";
+          removeBtn.setAttribute("aria-label", `Hapus ${item.name} dari keranjang`);
+
+          top.append(info, removeBtn);
+
+          const bottom = document.createElement("div");
+          bottom.className = "cart-item-bottom";
+
+          const qtyWrap = document.createElement("div");
+          qtyWrap.className = "qty-control";
+
+          const decBtn = document.createElement("button");
+          decBtn.type = "button";
+          decBtn.dataset.cartDelta = "-1";
+          decBtn.dataset.cartItem = item.key;
+          decBtn.textContent = "−";
+          decBtn.setAttribute("aria-label", `Kurangi jumlah ${item.name}`);
+
+          const qtySpan = document.createElement("span");
+          qtySpan.textContent = String(item.qty);
+          qtySpan.setAttribute("aria-label", `Jumlah ${item.qty}`);
+
+          const incBtn = document.createElement("button");
+          incBtn.type = "button";
+          incBtn.dataset.cartDelta = "1";
+          incBtn.dataset.cartItem = item.key;
+          incBtn.textContent = "+";
+          incBtn.setAttribute("aria-label", `Tambah jumlah ${item.name}`);
+
+          qtyWrap.append(decBtn, qtySpan, incBtn);
+
+          const lineTotal = document.createElement("strong");
+          lineTotal.className = "cart-line-total";
+          lineTotal.textContent = formatRupiah(item.unitPrice * item.qty);
+
+          bottom.append(qtyWrap, lineTotal);
+          li.append(top, bottom);
+          listEl.appendChild(li);
+        }
+      }
+
+      syncCheckoutHref();
+    }
+
+    function openCart(trigger = null) {
+      if (!drawer || !backdrop) return;
+      lastTrigger = trigger || document.activeElement;
+      drawer.hidden = false;
+      backdrop.hidden = false;
+      document.body.classList.add("cart-open");
+      for (const btn of openButtons) btn.setAttribute("aria-expanded", "true");
+      closeBtn?.focus();
+    }
+
+    function closeCart() {
+      if (!drawer || !backdrop || drawer.hidden) return;
+      drawer.hidden = true;
+      backdrop.hidden = true;
+      document.body.classList.remove("cart-open");
+      for (const btn of openButtons) btn.setAttribute("aria-expanded", "false");
+      if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
+      lastTrigger = null;
+    }
+
+    function addProduct(productId) {
+      const hydrated = hydrateItem({ type: "product", id: productId, qty: 1 });
+      if (!hydrated) return false;
+      const existing = items.find((item) => item.key === hydrated.key);
+      if (existing) existing.qty = clampQty(existing.qty + 1);
+      else items.push(hydrated);
+      saveCart();
+      renderCart();
+      announce(`${hydrated.name} ditambahkan ke keranjang`);
+      return true;
+    }
+
+    function addHamper({ tier, boxSize, cookies }) {
+      const hydrated = hydrateItem({ type: "hamper", tier, boxSize, cookies, qty: 1 });
+      if (!hydrated) return false;
+      const existing = items.find((item) => item.key === hydrated.key);
+      if (existing) existing.qty = clampQty(existing.qty + 1);
+      else items.push(hydrated);
+      saveCart();
+      renderCart();
+      announce(`${hydrated.name} ditambahkan ke keranjang`);
+      return true;
+    }
+
+    function updateQty(key, delta) {
+      const idx = items.findIndex((item) => item.key === key);
+      if (idx < 0) return;
+      const nextQty = items[idx].qty + delta;
+      if (nextQty <= 0) {
+        items.splice(idx, 1);
+      } else {
+        items[idx].qty = clampQty(nextQty);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(key) {
+      const idx = items.findIndex((item) => item.key === key);
+      if (idx < 0) return;
+      items.splice(idx, 1);
+      saveCart();
+      renderCart();
+    }
+
+    for (const btn of openButtons) {
+      btn.addEventListener("click", () => openCart(btn));
+    }
+    closeBtn?.addEventListener("click", closeCart);
+    backdrop?.addEventListener("click", closeCart);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && drawer && !drawer.hidden) {
+        event.preventDefault();
+        closeCart();
+      }
+    });
+
+    listEl?.addEventListener("click", (event) => {
+      const deltaBtn = event.target.closest("[data-cart-delta]");
+      if (deltaBtn) {
+        updateQty(deltaBtn.dataset.cartItem, Number(deltaBtn.dataset.cartDelta));
+        return;
+      }
+      const removeBtn = event.target.closest("[data-cart-remove]");
+      if (removeBtn) {
+        removeItem(removeBtn.dataset.cartRemove);
+      }
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      items = [];
+      saveCart();
+      renderCart();
+      announce("Keranjang dikosongkan");
+    });
+
+    for (const radio of fulfillmentRadios) {
+      radio.addEventListener("change", syncCheckoutHref);
+    }
+    nameInput?.addEventListener("input", syncCheckoutHref);
+    noteInput?.addEventListener("input", syncCheckoutHref);
+
+    for (const btn of document.querySelectorAll("[data-add-product]")) {
+      btn.addEventListener("click", () => {
+        addProduct(btn.dataset.addProduct);
+      });
+    }
+
+    window.addEventListener("storage", (event) => {
+      if (event.key === CART_STORAGE_KEY) {
+        loadCart();
+        renderCart();
+      }
+    });
+
+    loadCart();
+    renderCart();
+
+    return { addProduct, addHamper, openCart, closeCart };
+  }
+
+  const cartApi = initCart();
 
   function initHamperBuilder() {
     const section = document.querySelector("#hampers");
@@ -73,44 +541,14 @@
     const statusEl = builder?.querySelector("[data-hamper-status]");
     const clearBtn = builder?.querySelector("[data-hamper-clear]");
     const orderLink = section?.querySelector("[data-hamper-order]");
+    const addCartBtn = section?.querySelector("[data-hamper-add-cart]");
     const priceLabelEl = section?.querySelector("[data-hamper-price-label]");
     const priceValueEl = section?.querySelector("[data-hamper-price]");
     const priceNoteEl = section?.querySelector("[data-hamper-price-note]");
     if (!section || !builder || !tray || !statusEl || !orderLink) return;
 
-    const cookies = {
-      "kastengel": { name: "Kastengel", short: "Kastengel", series: "noel", img: "assets/kastengel-photo.webp" },
-      "nastar-box": { name: "Nastar", short: "Nastar", series: "noel", img: "assets/nastar-box-photo.webp" },
-      "chocolate-rum": { name: "Chocolate Rum", short: "Choco Rum", series: "noel", img: "assets/chocolate-rum-photo.webp" },
-      "palm-cheese": { name: "Palm Cheese", short: "Palm Cheese", series: "merry", img: "assets/palm-cheese-photo.webp" },
-      "putri-salju": { name: "Putri Salju", short: "Putri Salju", series: "merry", img: "assets/putri-salju-photo.webp" },
-      "kue-kismis": { name: "Kue Kismis", short: "Kue Kismis", series: "merry", img: "assets/kue-kacang-photo.webp" },
-      "choco-butter": { name: "Chocolate Butter Cookies", short: "Choco Butter", series: "merry", img: "assets/chocolate-rum-photo.webp" },
-      "kue-kenari": { name: "Kue Kenari", short: "Kue Kenari", series: "merry", img: "assets/kue-kacang-photo.webp" },
-    };
-
-    const tiers = {
-      classic: {
-        label: "Classic",
-        boxes: {
-          2: { name: "Petit", desc: "Box of 2", base: 180000, step: 20000, maxListedNoel: 2 },
-          3: { name: "Medium", desc: "Box of 3", base: 320000, step: 25000, maxListedNoel: 2 },
-          4: { name: "Large", desc: "Box of 4", base: 340000, step: 20000, maxListedNoel: 2 },
-        },
-      },
-      premium: {
-        label: "Premium Wijsman",
-        boxes: {
-          2: { name: "Petit", desc: "Box of 2", base: 220000, step: 20000, maxListedNoel: 2 },
-          3: { name: "Medium", desc: "Box of 3", base: 380000, step: 25000, maxListedNoel: 2 },
-          4: { name: "Large", desc: "Box of 4", base: 420000, step: 20000, maxListedNoel: 2 },
-        },
-      },
-    };
-
-    function formatRupiah(amount) {
-      return `Rp${amount.toLocaleString("id-ID")}`;
-    }
+    const cookies = hamperCookies;
+    const tiers = hamperTiers;
 
     const tierButtons = [...builder.querySelectorAll("[data-hamper-tier]")];
     const sizeButtons = [...builder.querySelectorAll("[data-hamper-size]")];
@@ -159,7 +597,7 @@
       } else {
         message = `Halo Freesia Delight! Saya ingin memesan Hampers ${tier.label} ${box.desc} (${mix}) untuk Sabtu mendatang dengan isi: ${summary}. Total: ${priceText}. Apakah tersedia? Terima kasih.`;
       }
-      return `https://wa.me/6285293468000?text=${encodeURIComponent(message)}`;
+      return waHref(message);
     }
 
     function nextEmptyIndex() {
@@ -221,7 +659,7 @@
       } else if (!isFull) {
         statusEl.textContent = `${filled} / ${boxSize} terisi (${noel} Noel, ${merry} Merry) · Pilih ${boxSize - filled} kue lagi`;
       } else {
-        statusEl.textContent = `${boxSize} / ${boxSize} terisi (${noel} Noel, ${merry} Merry) · Siap dipesan via WhatsApp`;
+        statusEl.textContent = `${boxSize} / ${boxSize} terisi (${noel} Noel, ${merry} Merry) · Siap ditambahkan ke keranjang`;
       }
 
       if (priceLabelEl) priceLabelEl.textContent = `${tier.label} · ${box.desc}`;
@@ -241,8 +679,14 @@
       }
 
       if (clearBtn) clearBtn.hidden = filled === 0;
+      if (addCartBtn) addCartBtn.disabled = !isFull;
       orderLink.href = hamperOrderHref(pricing);
     }
+
+    addCartBtn?.addEventListener("click", () => {
+      if (slots.some((id) => !id)) return;
+      cartApi.addHamper({ tier: tierKey, boxSize, cookies: [...slots] });
+    });
 
     for (const btn of tierButtons) {
       btn.addEventListener("click", () => {
@@ -428,13 +872,24 @@
     scrollLockTimer = 0;
   }
 
+  const showcaseAddBtn = document.querySelector("#showcase-add-cart");
+
+  showcaseAddBtn?.addEventListener("click", () => {
+    const active = products[currentIndex];
+    if (active && catalogProducts[active.id]) {
+      cartApi.addProduct(active.id);
+    }
+  });
+
   function syncProductUI(index, { announce = false } = {}) {
     const product = products[index];
     if (!product) return;
     const changed = currentIndex !== index || showcase.dataset.product !== product.id;
     currentIndex = index;
 
-    if (changed) {
+    const hasPublishedPrice = Boolean(catalogProducts[product.id]);
+
+    if (changed || showcaseAddBtn) {
       showcase.dataset.product = product.id;
       title.textContent = product.name;
       description.textContent = product.description;
@@ -442,6 +897,13 @@
       unit.textContent = product.unit;
       order.href = orderHref(product);
       if (themeMeta) themeMeta.setAttribute("content", product.themeColor);
+
+      if (showcaseAddBtn) {
+        showcaseAddBtn.hidden = !hasPublishedPrice;
+        order.classList.toggle("button", !hasPublishedPrice);
+        order.classList.toggle("button-cream", !hasPublishedPrice);
+        order.textContent = hasPublishedPrice ? "Pesan langsung via WhatsApp" : "Tanya harga via WhatsApp";
+      }
     }
 
     for (const selector of selectors) {
