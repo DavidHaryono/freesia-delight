@@ -765,12 +765,59 @@
     });
   }, { passive: true });
 
-  // Skip-to-menu and in-page anchor links release any scroll lock cleanly
+  // Smooth scroll animation for "Lewati ke menu" and anchor links
+  let skipScrollFrame = 0;
+  function cancelSkipScroll() {
+    if (skipScrollFrame) {
+      cancelAnimationFrame(skipScrollFrame);
+      skipScrollFrame = 0;
+    }
+  }
+
+  window.addEventListener("wheel", cancelSkipScroll, { passive: true });
+  window.addEventListener("touchstart", cancelSkipScroll, { passive: true });
+
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (!event.target.closest("a[href^='#']")) return;
+    const anchor = event.target.closest("a[href^='#']");
+    if (!anchor) return;
     clearScrollLock();
     clearManualTween();
+    cancelSkipScroll();
+
+    if (anchor.hasAttribute("data-story-skip")) {
+      const target = document.querySelector(anchor.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      const headerH = document.querySelector(".site-header")?.getBoundingClientRect().height || 0;
+      const endY = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - headerH - 8));
+
+      if (reducedMotion.matches) {
+        window.scrollTo(0, endY);
+        history.pushState(null, "", anchor.getAttribute("href"));
+        target.focus({ preventScroll: true });
+        return;
+      }
+
+      const startY = window.scrollY;
+      const dist = endY - startY;
+      const duration = Math.min(900, Math.max(480, Math.abs(dist) * 0.28));
+      const startTime = performance.now();
+
+      const animateScroll = (now) => {
+        const p = clamp((now - startTime) / duration, 0, 1);
+        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        window.scrollTo(0, Math.round(startY + dist * eased));
+        if (p < 1) {
+          skipScrollFrame = requestAnimationFrame(animateScroll);
+        } else {
+          skipScrollFrame = 0;
+          history.pushState(null, "", anchor.getAttribute("href"));
+          target.focus({ preventScroll: true });
+        }
+      };
+      skipScrollFrame = requestAnimationFrame(animateScroll);
+    }
   });
 
   function measureStory() {
