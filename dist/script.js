@@ -793,7 +793,7 @@
       const endY = Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - headerH - 8));
 
       if (reducedMotion.matches) {
-        window.scrollTo(0, endY);
+        window.scrollTo({ top: endY, behavior: "instant" });
         history.pushState(null, "", anchor.getAttribute("href"));
         target.focus({ preventScroll: true });
         return;
@@ -807,7 +807,7 @@
       const animateScroll = (now) => {
         const p = clamp((now - startTime) / duration, 0, 1);
         const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        window.scrollTo(0, Math.round(startY + dist * eased));
+        window.scrollTo({ top: Math.round(startY + dist * eased), behavior: "instant" });
         if (p < 1) {
           skipScrollFrame = requestAnimationFrame(animateScroll);
         } else {
