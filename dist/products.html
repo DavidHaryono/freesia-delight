@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Lihat harga nastar, pukis, asinan buah, aneka kue kering, dan hampers Freesia Delight. Cek ketersediaan pre-order Sabtu di Solo melalui WhatsApp.">
-  <meta name="theme-color" content="#183b2e">
+  <meta name="theme-color" content="#7d3640">
   <title>Produk Kami | Freesia Delight Solo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -13,7 +16,7 @@
   <a class="skip" href="#menu">Lewati ke konten</a>
   <header class="site-header" id="atas">
     <div class="frame header-inner">
-      <a class="wordmark" href="index.html" aria-label="Freesia Delight, beranda"><span>Freesia</span><small>Delight</small></a>
+      <a class="wordmark" href="index.html" aria-label="Freesia Delight, beranda"><span>Freesia</span><small>DELIGHT</small><i class="wordmark-ornament" aria-hidden="true"></i></a>
       <nav class="site-nav" aria-label="Navigasi utama">
         <a href="index.html">Beranda</a><a href="products.html" aria-current="page">Produk Kami</a><a href="#hampers">Hampers</a>
       </nav>
@@ -54,18 +57,93 @@
     </section>
 
     <section class="hamper" id="hampers" aria-labelledby="hamper-title">
-      <div class="hamper-photo">
-        <img src="assets/hamper-large-photo.webp" width="1536" height="1024" loading="lazy" alt="Hampers Natal dengan empat kotak kue kering dalam kemasan merah">
+      <div class="hamper-stage">
+        <div class="hamper-builder" data-hamper-builder data-box-size="4" data-box-tier="classic">
+          <div class="hamper-controls-row">
+            <div class="hamper-tier-tabs" role="group" aria-label="Pilih varian butter hampers">
+              <button type="button" data-hamper-tier="classic" aria-pressed="true">Classic</button>
+              <button type="button" data-hamper-tier="premium" aria-pressed="false">Premium Wijsman</button>
+            </div>
+            <div class="hamper-size-tabs" role="group" aria-label="Pilih ukuran box hampers">
+              <button type="button" data-hamper-size="2" aria-pressed="false"><strong>Box of 2</strong><span>Petit</span></button>
+              <button type="button" data-hamper-size="3" aria-pressed="false"><strong>Box of 3</strong><span>Medium</span></button>
+              <button type="button" data-hamper-size="4" aria-pressed="true"><strong>Box of 4</strong><span>Large</span></button>
+            </div>
+          </div>
+
+          <div class="gift-box" data-gift-box>
+            <div class="gift-box-lid" aria-hidden="true"><span>Freesia Delight</span></div>
+            <div class="gift-box-tray" data-gift-tray>
+              <button type="button" class="hamper-slot is-empty" data-slot="0" aria-label="Slot 1 kosong"><span>Slot 1</span><small>Pilih kue</small></button>
+              <button type="button" class="hamper-slot is-empty" data-slot="1" aria-label="Slot 2 kosong"><span>Slot 2</span><small>Pilih kue</small></button>
+              <button type="button" class="hamper-slot is-empty" data-slot="2" aria-label="Slot 3 kosong"><span>Slot 3</span><small>Pilih kue</small></button>
+              <button type="button" class="hamper-slot is-empty" data-slot="3" aria-label="Slot 4 kosong"><span>Slot 4</span><small>Pilih kue</small></button>
+            </div>
+          </div>
+
+          <div class="hamper-tray-meta">
+            <p class="hamper-status" data-hamper-status aria-live="polite">0 / 4 terisi · Pilih kue dari Noel atau Merry Series</p>
+            <button type="button" class="hamper-clear" data-hamper-clear hidden>Kosongkan box</button>
+          </div>
+        </div>
       </div>
+
       <div class="hamper-copy">
         <h2 id="hamper-title" data-reveal>Hampers untuk berbagi</h2>
-        <p data-reveal>Kirim aneka kue kering untuk Natal atau tanyakan pilihan hampers untuk hari istimewa lainnya.</p>
-        <ul class="hamper-sizes" data-reveal>
-          <li><strong>Petit</strong><span>Isi 2</span></li>
-          <li><strong>Medium</strong><span>Isi 3</span></li>
-          <li><strong>Large</strong><span>Isi 4</span></li>
-        </ul>
-        <div data-reveal><a class="button button-green" href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight%21%20Boleh%20minta%20info%20pilihan%20hampers%20yang%20tersedia%20dan%20harganya%3F">Tanya pilihan hampers</a></div>
+        <p data-reveal>Pilih varian <strong>Classic</strong> atau <strong>Premium Wijsman</strong> dan ukuran box (isi 2, 3, atau 4). Harga otomatis dihitung berdasarkan kombinasi Noel &amp; Merry Series dan terisi di WhatsApp.</p>
+
+        <div class="hamper-series-group">
+          <p class="series-heading"><span class="series-badge is-noel">Noel Series</span> Savory &amp; Signature Classics</p>
+          <div class="hamper-picker" role="group" aria-label="Pilih kue Noel Series">
+            <button type="button" class="picker-item" data-hamper-cookie="kastengel">
+              <img src="assets/kastengel-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Kastengel</strong><small>Noel Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="nastar-box">
+              <img src="assets/nastar-box-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Nastar</strong><small>Noel Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="chocolate-rum">
+              <img src="assets/chocolate-rum-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Chocolate Rum</strong><small>Noel Series</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hamper-series-group">
+          <p class="series-heading"><span class="series-badge is-merry">Merry Series</span> Sweet &amp; Festive Treats</p>
+          <div class="hamper-picker" role="group" aria-label="Pilih kue Merry Series">
+            <button type="button" class="picker-item" data-hamper-cookie="palm-cheese">
+              <img src="assets/palm-cheese-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Palm Cheese</strong><small>Merry Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="putri-salju">
+              <img src="assets/putri-salju-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Putri Salju</strong><small>Merry Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="kue-kismis">
+              <img src="assets/kue-kacang-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Kue Kismis</strong><small>Merry Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="choco-butter">
+              <img src="assets/chocolate-rum-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Choco Butter</strong><small>Merry Series</small></span>
+            </button>
+            <button type="button" class="picker-item" data-hamper-cookie="kue-kenari">
+              <img src="assets/kue-kacang-photo.webp" alt="" width="80" height="80" loading="lazy">
+              <span><strong>Kue Kenari</strong><small>Merry Series</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hamper-summary-bar" data-reveal>
+          <div class="hamper-price-box">
+            <span class="hamper-price-label" data-hamper-price-label>Classic · Box of 4</span>
+            <strong class="hamper-price-value" data-hamper-price>Rp340.000 – Rp380.000</strong>
+            <small class="hamper-price-note" data-hamper-price-note>Pilih isi untuk melihat harga pasti</small>
+          </div>
+          <a class="button button-green" data-hamper-order href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight!%20Boleh%20minta%20info%20Hampers%20Classic%20Box%20of%204%20(mulai%20Rp340.000)%20untuk%20Sabtu%20mendatang%3F%20Terima%20kasih.">Pesan via WhatsApp</a>
+        </div>
       </div>
     </section>
 
@@ -80,7 +158,7 @@
 
   <footer class="site-footer">
     <div class="frame footer-inner">
-      <a class="wordmark" href="#atas" aria-label="Freesia Delight, kembali ke atas"><span>Freesia</span><small>Delight</small></a>
+      <a class="wordmark" href="#atas" aria-label="Freesia Delight, kembali ke atas"><span>Freesia</span><small>DELIGHT</small><i class="wordmark-ornament" aria-hidden="true"></i></a>
       <p>Bakery rumahan · Solo</p>
       <nav aria-label="Kontak Freesia Delight">
         <a href="https://www.instagram.com/freesia.delight/">@freesia.delight</a>
