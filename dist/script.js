@@ -297,7 +297,6 @@
 
       lines.push("");
       lines.push(`Subtotal: ${formatRupiah(getSubtotal())}`);
-      lines.push(`Penerimaan: ${getFulfillment()}`);
 
       const customerName = nameInput?.value.trim() || "";
       const customerNote = noteInput?.value.trim() || "";
