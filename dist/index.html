@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Freesia Delight, bakery rumahan di Solo. Jelajahi nastar, pukis, asinan buah, aneka cookies, dan hampers. Pre-order setiap Sabtu melalui WhatsApp.">
-  <meta name="theme-color" content="#fbf7ec">
+  <meta name="theme-color" content="#183b2e">
   <title>Freesia Delight | Bakery Rumahan di Solo</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
-  <noscript><style>.slide-controls,.slide-bar{display:none}</style></noscript>
+  <noscript><style>.slide-bar{display:none}</style></noscript>
 </head>
 <body>
   <a class="skip" href="#pilihan">Lewati ke konten</a>
@@ -18,41 +18,42 @@
       <nav class="site-nav" aria-label="Navigasi utama">
         <a href="#pilihan">Pilihan</a><a href="#menu">Menu</a><a href="#hampers">Hampers</a>
       </nav>
-      <a class="button button-green" href="https://wa.me/6285293468000">Pesan via WhatsApp</a>
+      <a class="button button-cream" href="https://wa.me/6285293468000">Pesan via WhatsApp</a>
     </div>
   </header>
 
   <main>
     <section id="pilihan" class="showcase" data-product="nastar" aria-labelledby="showcase-title">
       <div class="showcase-film">
-      <div class="showcase-layout">
-        <div class="showcase-copy">
-          <p class="location" data-reveal>Bakery rumahan di Solo</p>
-          <h1 id="showcase-title" data-reveal>Golden Pineapple Nastar</h1>
-          <p class="showcase-description" id="showcase-description" data-reveal>Nastar berbentuk nanas dengan selai nanas dan butter Wijsman. Manis untuk dinikmati sendiri atau diberikan sebagai hadiah.</p>
-          <div class="hero-price" data-reveal><strong id="showcase-price">Rp150.000</strong><span id="showcase-unit">per box</span></div>
-          <div data-reveal><a class="button button-cream" id="showcase-order" href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight%21%20Apakah%20Golden%20Pineapple%20Nastar%20tersedia%20untuk%20Sabtu%20mendatang%3F">Pesan via WhatsApp</a></div>
-          <div class="film-options">
-            <span class="film-scroll">Gulir untuk ganti produk</span>
-            <a href="#menu" data-story-skip>Lewati ke menu</a>
+        <div class="frame showcase-layout">
+          <div class="showcase-copy">
+            <p class="location" data-reveal>Bakery rumahan di Solo</p>
+            <h1 id="showcase-title" data-reveal>Golden Pineapple Nastar</h1>
+            <p class="showcase-description" id="showcase-description" data-reveal>Nastar berbentuk nanas dengan selai nanas dan butter Wijsman. Manis untuk dinikmati sendiri atau diberikan sebagai hadiah.</p>
+            <div class="film-options">
+              <span class="film-scroll">Gulir untuk ganti produk</span>
+              <a href="#menu" data-story-skip>Lewati ke menu</a>
+            </div>
+          </div>
+          <div class="showcase-image" id="showcase-image">
+            <img id="showcase-photo" src="assets/hero-nastar.webp" alt="Kue nastar berbentuk nanas di piring keramik" width="1050" height="1050" fetchpriority="high" draggable="false">
+          </div>
+          <div class="showcase-order-card" aria-labelledby="order-title" data-reveal>
+            <h2 id="order-title">Pesan untuk Sabtu</h2>
+            <div class="hero-price"><strong id="showcase-price">Rp150.000</strong><span id="showcase-unit">per box</span></div>
+            <a class="button button-cream" id="showcase-order" href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight%21%20Apakah%20Golden%20Pineapple%20Nastar%20tersedia%20untuk%20Sabtu%20mendatang%3F">Pesan via WhatsApp</a>
           </div>
         </div>
-        <div class="showcase-image" id="showcase-image">
-          <img id="showcase-photo" src="assets/hero-nastar.webp" alt="Kue nastar berbentuk nanas di piring keramik" width="1400" height="1050" fetchpriority="high" draggable="false">
-          <div class="slide-controls" aria-label="Pilih produk unggulan">
-            <button type="button" data-slide-step="-1" aria-label="Produk sebelumnya"><span class="chevron previous" aria-hidden="true"></span></button>
-            <button type="button" class="next-slide" data-slide-step="1" aria-label="Produk berikutnya">Berikutnya<span class="chevron" aria-hidden="true"></span></button>
+        <div class="slide-bar">
+          <div class="frame slide-controls" role="group" aria-label="Pilih produk unggulan">
+            <button class="step-button" type="button" data-slide-step="-1" aria-label="Produk sebelumnya"><span class="chevron previous" aria-hidden="true"></span></button>
+            <button type="button" data-slide="nastar" aria-pressed="true" aria-label="Golden Pineapple Nastar"><img src="assets/pineapple-nastar-photo.webp" alt="" width="50" height="50"></button>
+            <button type="button" data-slide="pukis" aria-pressed="false" aria-label="Pukis Wijsman"><img src="assets/pukis-photo.webp" alt="" width="50" height="50"></button>
+            <button type="button" data-slide="asinan" aria-pressed="false" aria-label="Asinan Buah Segar"><img src="assets/asinan-photo.webp" alt="" width="50" height="50"></button>
+            <button class="step-button next-slide" type="button" data-slide-step="1" aria-label="Produk berikutnya">Berikutnya<span class="chevron" aria-hidden="true"></span></button>
           </div>
+          <p class="visually-hidden" aria-live="polite" data-slide-status></p>
         </div>
-      </div>
-      <div class="slide-bar">
-        <div class="frame slide-inner" role="group" aria-label="Produk unggulan">
-          <button type="button" data-slide="nastar" aria-pressed="true">Golden Pineapple Nastar</button>
-          <button type="button" data-slide="pukis" aria-pressed="false">Pukis Wijsman</button>
-          <button type="button" data-slide="asinan" aria-pressed="false">Asinan Buah Segar</button>
-        </div>
-        <p class="visually-hidden" aria-live="polite" data-slide-status></p>
-      </div>
       </div>
     </section>
 

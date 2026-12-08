@@ -213,6 +213,8 @@
     const crossed = nextBoundary - boundary;
     boundary = nextBoundary;
     showcase.style.setProperty("--story-progress", progress.toFixed(4));
+    const shift = 10 * Math.sin(progress * products.length * 2 * Math.PI);
+    showcase.style.setProperty("--story-shift", `${shift.toFixed(2)}px`);
 
     if (crossed && !resync && !anchorTimer) {
       const index = (currentIndex + crossed + products.length) % products.length;
@@ -228,6 +230,7 @@
       showcase.removeAttribute("data-scroll-story");
       showcase.style.removeProperty("--film-height");
       showcase.style.removeProperty("--story-progress");
+      showcase.style.removeProperty("--story-shift");
       return;
     }
 
