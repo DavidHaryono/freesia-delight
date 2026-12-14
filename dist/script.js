@@ -151,35 +151,52 @@
   const mobileLayout = matchMedia("(max-width: 800px), (max-width: 1050px) and (max-height: 500px) and (pointer: coarse)");
 
   function initNavigation() {
-    const tabs = [...document.querySelectorAll(".site-nav a")];
-    const pageTab = tabs.find((tab) => tab.hasAttribute("aria-current"));
-    const sections = ["pilihan", "menu", "hampers", "pesan"].map((id) => document.getElementById(id));
-    let selected;
-    function updateTab() {
-      if (!mobileLayout.matches) {
-        if (selected === undefined) return;
-        tabs[selected].removeAttribute("aria-current");
-        tabs[selected].classList.remove("selected");
-        pageTab.setAttribute("aria-current", "page");
-        selected = undefined;
-        return;
-      }
-      const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
-      const index = atEnd ? 3 : sections.reduce((current, section, i) =>
-        section && section.getBoundingClientRect().top <= window.innerHeight * .35 ? i : current, 0);
-      if (index === selected) return;
-      selected = index;
-      tabs.forEach((tab, i) => {
-        tab.classList.toggle("selected", i === index);
-        if (i === index) tab.setAttribute("aria-current", "location");
-        else tab.removeAttribute("aria-current");
-      });
-    }
-    window.addEventListener("scroll", updateTab, { passive: true });
-    window.addEventListener("resize", updateTab);
-    window.addEventListener("pageshow", updateTab);
-    updateTab();
+    const dock = document.querySelector(".nav-dock");
+    const links = [...dock.querySelectorAll("a")];
+    const active = dock.querySelector('[aria-current="page"]');
+    const index = links.indexOf(active);
+    const marker = dock.querySelector(".tab-marker");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const lastTab = "freesia:last-tab";
+    dock.style.setProperty("--tab", index);
 
+    function arrive() {
+      let from = index;
+      try {
+        const previous = sessionStorage.getItem(lastTab);
+        if (previous !== null) from = Number(previous);
+        sessionStorage.setItem(lastTab, String(index));
+      } catch {
+        // The navigation also works with storage disabled.
+      }
+      if (!mobileLayout.matches || reduced.matches || !Number.isInteger(from) ||
+          from < 0 || from >= links.length || from === index) return;
+
+      const distance = links[from].getBoundingClientRect().left - active.getBoundingClientRect().left;
+      marker.animate([
+        { transform: `translateX(${distance}px)` },
+        { transform: "translateX(0)" },
+      ], { duration: 320, easing: "cubic-bezier(.2,.8,.25,1)" });
+      active.querySelector(".icon").animate([
+        { transform: "scale(.86)" },
+        { transform: "translateY(-3px) scale(1.1)", offset: .52 },
+        { transform: "none" },
+      ], { duration: 300, easing: "ease-out" });
+    }
+    arrive();
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) arrive();
+    });
+
+    // A second tap on the current tab returns to the top without resetting a form.
+    active.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
+    });
+  }
+
+  function initFilters() {
     const filters = document.querySelectorAll("[data-filter]");
     if (!filters.length) return;
     const groups = document.querySelectorAll("[data-category]");
@@ -208,19 +225,18 @@
   }
 
   function initCart() {
-    const drawer = document.querySelector("#cart-drawer");
-    const list = drawer.querySelector("[data-cart-list]");
-    const empty = drawer.querySelector("[data-cart-empty]");
-    const checkout = drawer.querySelector("[data-cart-checkout]");
-    const clearButton = drawer.querySelector("[data-cart-clear]");
-    const confirm = drawer.querySelector("[data-confirm]");
-    const cancelButton = drawer.querySelector("[data-cancel]");
-    const closeButton = drawer.querySelector("[data-cart-close]");
-    const nameInput = drawer.querySelector("[data-cart-name]");
-    const noteInput = drawer.querySelector("[data-cart-note]");
+    const cartPage = document.querySelector("#cart");
+    const list = cartPage?.querySelector("[data-cart-list]");
+    const empty = cartPage?.querySelector("[data-cart-empty]");
+    const checkout = cartPage?.querySelector("[data-cart-checkout]");
+    const clearButton = cartPage?.querySelector("[data-cart-clear]");
+    const confirm = cartPage?.querySelector("[data-confirm]");
+    const cancelButton = cartPage?.querySelector("[data-cancel]");
+    const nameInput = cartPage?.querySelector("[data-cart-name]");
+    const noteInput = cartPage?.querySelector("[data-cart-note]");
     const toast = document.querySelector("[data-cart-toast]");
     const cartTrigger = document.querySelector(".cart-trigger");
-    const live = drawer.querySelector("[data-cart-live]");
+    const live = cartPage?.querySelector("[data-cart-live]");
     const hasEstimate = () => items.some((item) => item.isCustomNoel);
     let items = [];
     let toastTimer;
@@ -390,14 +406,15 @@
       const estimate = hasEstimate();
       cartTrigger.querySelector("[data-cart-count]").textContent = count;
       cartTrigger.setAttribute("aria-label", `Keranjang, ${count} item`);
-      drawer.querySelector("[data-cart-summary-count]").textContent = `${count} item`;
-      drawer.querySelector("[data-cart-subtotal]").textContent = formatRupiah(getSubtotal());
-      drawer.querySelector(".subtotal span").textContent = estimate ? "Estimasi subtotal" : "Subtotal";
-      drawer.querySelector("[data-cart-disclaimer]").textContent = estimate
+      if (!cartPage) return;
+      cartPage.querySelector("[data-cart-summary-count]").textContent = `${count} item`;
+      cartPage.querySelector("[data-cart-subtotal]").textContent = formatRupiah(getSubtotal());
+      cartPage.querySelector(".subtotal span").textContent = estimate ? "Estimasi subtotal" : "Subtotal";
+      cartPage.querySelector("[data-cart-disclaimer]").textContent = estimate
         ? "Harga hampers dengan lebih dari dua kue Noel perlu dikonfirmasi lewat WhatsApp."
         : "Ketersediaan dan total akhir dikonfirmasi lewat WhatsApp.";
-      drawer.querySelector("[data-cart-checkout-fields]").hidden = count === 0;
-      drawer.querySelector("[data-cart-footer]").hidden = count === 0;
+      cartPage.querySelector("[data-cart-checkout-fields]").hidden = count === 0;
+      cartPage.querySelector("[data-cart-items]").hidden = count === 0;
       empty.hidden = count > 0;
       showClearPrompt(false);
       list.replaceChildren(...items.map(lineRow));
@@ -407,7 +424,7 @@
     function saveChanges() {
       saveCart();
       renderCart();
-      live.textContent = items.length
+      if (live) live.textContent = items.length
         ? `${getTotalCount()} item. Subtotal ${formatRupiah(getSubtotal())}.`
         : "Keranjang kosong.";
     }
@@ -441,59 +458,46 @@
       notify(`${label} ditambahkan.`);
     }
 
-    for (const button of document.querySelectorAll("[data-cart-open]")) {
-      button.addEventListener("click", () => {
-        // A toast disappears as the dialog opens. Return focus to the permanent trigger.
-        if (toast.contains(button)) cartTrigger.focus({ preventScroll: true });
-        dismissToast();
-        drawer.showModal();
-        drawer.querySelector(".drawer-body").scrollTop = 0;
-        showClearPrompt(false);
-      });
-    }
     for (const button of document.querySelectorAll("[data-add-product]")) {
       button.addEventListener("click", () => add({ type: "product", id: button.dataset.addProduct }));
     }
 
-    closeButton.addEventListener("click", () => drawer.close());
-    drawer.addEventListener("click", (event) => {
-      if (event.target === drawer) drawer.close();
-    });
-    drawer.querySelector("[data-cart-browse]").addEventListener("click", () => drawer.close());
-    clearButton.addEventListener("click", () => {
-      showClearPrompt(true);
-      cancelButton.focus();
-    });
-    cancelButton.addEventListener("click", () => {
-      showClearPrompt(false);
-      clearButton.focus();
-    });
-    drawer.querySelector("[data-delete]").addEventListener("click", () => {
-      items = [];
-      saveChanges();
-      drawer.querySelector("[data-cart-browse]").focus();
-    });
-    list.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-action]");
-      if (!button) return;
-      const index = Number(button.closest("li").dataset.index);
-      const item = items[index];
-      const action = button.dataset.action;
-      if (action === "remove") items.splice(index, 1);
-      else item.qty = clampQty(item.qty + (action === "more" ? 1 : -1));
-      saveChanges();
-      const row = list.children[Math.min(index, items.length - 1)];
-      const focus = row?.querySelector(`[data-action="${action}"]:enabled`)
-        || row?.querySelector(".qty button:enabled") || drawer.querySelector("[data-cart-browse]");
-      focus.focus({ preventScroll: true });
-    });
-    nameInput.addEventListener("input", refreshOrder);
-    noteInput.addEventListener("input", refreshOrder);
-    checkout.addEventListener("click", refreshOrder);
-    toast.addEventListener("pointerleave", () => {
+    if (cartPage) {
+      clearButton.addEventListener("click", () => {
+        showClearPrompt(true);
+        cancelButton.focus();
+      });
+      cancelButton.addEventListener("click", () => {
+        showClearPrompt(false);
+        clearButton.focus();
+      });
+      cartPage.querySelector("[data-delete]").addEventListener("click", () => {
+        items = [];
+        saveChanges();
+        cartPage.querySelector("[data-cart-browse]").focus();
+      });
+      list.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const index = Number(button.closest("li").dataset.index);
+        const item = items[index];
+        const action = button.dataset.action;
+        if (action === "remove") items.splice(index, 1);
+        else item.qty = clampQty(item.qty + (action === "more" ? 1 : -1));
+        saveChanges();
+        const row = list.children[Math.min(index, items.length - 1)];
+        const focus = row?.querySelector(`[data-action="${action}"]:enabled`)
+          || row?.querySelector(".qty button:enabled") || cartPage.querySelector("[data-cart-browse]");
+        focus.focus({ preventScroll: true });
+      });
+      nameInput.addEventListener("input", refreshOrder);
+      noteInput.addEventListener("input", refreshOrder);
+      checkout.addEventListener("click", refreshOrder);
+    }
+    toast?.addEventListener("pointerleave", () => {
       if (!toast.matches(":focus-within")) toastTimer = setTimeout(dismissToast, 2400);
     });
-    toast.addEventListener("focusout", (event) => {
+    toast?.addEventListener("focusout", (event) => {
       if (!toast.contains(event.relatedTarget)) dismissToast();
     });
 
@@ -513,7 +517,14 @@
   }
 
   document.documentElement.classList.add("ready");
+  // Preserve bookmarked links from the former single-page layout.
+  const oldRoutes = { "#hampers": "hampers.html", "#pesan": "cara-pesan.html", "#cart-drawer": "cart.html" };
+  if (oldRoutes[location.hash] && !document.getElementById(location.hash.slice(1))) {
+    location.replace(oldRoutes[location.hash]);
+    return;
+  }
   initNavigation();
+  initFilters();
   const addToCart = initCart();
 
   function initHamperBuilder() {
@@ -731,6 +742,43 @@
   initHamperBuilder();
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function initProductCarousel() {
+    const section = document.querySelector("[data-product-carousel]");
+    const viewport = section?.querySelector("[data-carousel-viewport]");
+    const prevBtn = section?.querySelector("[data-carousel-prev]");
+    const nextBtn = section?.querySelector("[data-carousel-next]");
+    if (!section || !viewport || !prevBtn || !nextBtn) return;
+
+    const getStep = () => {
+      const card = viewport.querySelector(".carousel-card");
+      const cardWidth = card ? card.getBoundingClientRect().width + 18 : 260;
+      return Math.max(cardWidth * 2, viewport.clientWidth * 0.65);
+    };
+
+    const syncButtons = () => {
+      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      prevBtn.disabled = viewport.scrollLeft <= 2;
+      nextBtn.disabled = viewport.scrollLeft >= maxScroll - 2;
+    };
+
+    const scrollByStep = (delta) => {
+      viewport.scrollBy({
+        left: delta,
+        behavior: reducedMotion.matches ? "auto" : "smooth",
+      });
+    };
+
+    prevBtn.addEventListener("click", () => scrollByStep(-getStep()));
+    nextBtn.addEventListener("click", () => scrollByStep(getStep()));
+
+    viewport.addEventListener("scroll", syncButtons, { passive: true });
+    window.addEventListener("resize", syncButtons, { passive: true });
+    syncButtons();
+  }
+
+  initProductCarousel();
+
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const revealElements = document.querySelectorAll("[data-reveal]");
   if ("IntersectionObserver" in window && !reducedMotion.matches && revealElements.length) {
