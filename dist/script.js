@@ -1,4 +1,5 @@
 (() => {
+  const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"/></svg>`;
   const products = [
     {
       id: "nastar",
@@ -7,7 +8,6 @@
       description: "Nastar berbentuk nanas dengan selai nanas dan butter Wijsman. Manis untuk dinikmati sendiri atau diberikan sebagai hadiah.",
       price: "Rp150.000",
       unit: "per box",
-      themeColor: "#233c29",
     },
     {
       id: "pukis",
@@ -16,7 +16,6 @@
       description: "Pukis lembut dengan butter Wijsman dan pilihan rasa, dari cokelat hingga pandan.",
       price: "Rp60.000",
       unit: "isi 6 pcs",
-      themeColor: "#5d3530",
     },
     {
       id: "kastengel",
@@ -25,7 +24,6 @@
       description: "Kue kering gurih berbalut keju parut panggang yang renyah. Pilihan favorit dari Noel Series untuk hampers maupun camilan.",
       price: "Tanya harga",
       unit: "Noel Series",
-      themeColor: "#6d4c26",
     },
     {
       id: "kacang",
@@ -34,7 +32,6 @@
       description: "Kue kacang klasik dengan aroma kacang sangrai yang harum, gurih, dan lumer di setiap gigitan.",
       price: "Rp135.000",
       unit: "per toples",
-      themeColor: "#643e2d",
     },
     {
       id: "salju",
@@ -43,7 +40,6 @@
       description: "Kue bulan sabit lembut berbalut gula halus dingin yang manis dan meleleh di mulut. Favorit dari Merry Series.",
       price: "Tanya harga",
       unit: "Merry Series",
-      themeColor: "#4d3c47",
     },
     {
       id: "asinan",
@@ -52,7 +48,6 @@
       description: "Potongan buah segar dalam kuah manis, asam, dan segar. Nikmat disajikan dingin.",
       price: "Rp85.000",
       unit: "500 ml",
-      themeColor: "#7c3240",
     },
   ];
 
@@ -106,6 +101,7 @@
   };
 
   function evaluateHamperConfig(tierKey, boxSize, cookieIds) {
+    if (typeof tierKey !== "string" || !Object.hasOwn(hamperTiers, tierKey)) return null;
     const tier = hamperTiers[tierKey];
     const size = Number(boxSize);
     const box = tier?.boxes?.[size];
@@ -115,7 +111,7 @@
     let noel = 0;
     let merry = 0;
     for (const id of cookieIds) {
-      if (typeof id !== "string" || !hamperCookies[id]) return null;
+      if (typeof id !== "string" || !Object.hasOwn(hamperCookies, id)) return null;
       validIds.push(id);
       if (hamperCookies[id].series === "noel") noel++;
       else merry++;
@@ -152,34 +148,82 @@
     return waHref(`Halo Freesia Delight! Apakah ${product.name} tersedia untuk Sabtu mendatang? Saya ingin memesan. Terima kasih.`);
   }
 
-  for (const link of document.querySelectorAll("a[data-order-product]")) {
-    const product = products.find(({ id }) => id === link.dataset.orderProduct);
-    if (product) link.href = orderHref(product);
+  const mobileLayout = matchMedia("(max-width: 800px), (max-width: 1050px) and (max-height: 500px) and (pointer: coarse)");
+
+  function initNavigation() {
+    const tabs = [...document.querySelectorAll(".site-nav a")];
+    const pageTab = tabs.find((tab) => tab.hasAttribute("aria-current"));
+    const sections = ["pilihan", "menu", "hampers", "pesan"].map((id) => document.getElementById(id));
+    let selected;
+    function updateTab() {
+      if (!mobileLayout.matches) {
+        if (selected === undefined) return;
+        tabs[selected].removeAttribute("aria-current");
+        tabs[selected].classList.remove("selected");
+        pageTab.setAttribute("aria-current", "page");
+        selected = undefined;
+        return;
+      }
+      const atEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+      const index = atEnd ? 3 : sections.reduce((current, section, i) =>
+        section && section.getBoundingClientRect().top <= window.innerHeight * .35 ? i : current, 0);
+      if (index === selected) return;
+      selected = index;
+      tabs.forEach((tab, i) => {
+        tab.classList.toggle("selected", i === index);
+        if (i === index) tab.setAttribute("aria-current", "location");
+        else tab.removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", updateTab, { passive: true });
+    window.addEventListener("resize", updateTab);
+    window.addEventListener("pageshow", updateTab);
+    updateTab();
+
+    const filters = document.querySelectorAll("[data-filter]");
+    if (!filters.length) return;
+    const groups = document.querySelectorAll("[data-category]");
+    const status = document.querySelector("[data-filter-result]");
+    function filterBy(category) {
+      let shown = 0;
+      for (const group of groups) {
+        group.hidden = category !== "all" && category !== group.dataset.category;
+        if (!group.hidden) shown += group.querySelectorAll(".product").length;
+      }
+      for (const filter of filters) {
+        filter.setAttribute("aria-pressed", String(filter.dataset.filter === category));
+      }
+      status.textContent = `${shown} produk ditampilkan.`;
+    }
+    for (const button of filters) {
+      button.addEventListener("click", () => filterBy(button.dataset.filter));
+    }
+    window.addEventListener("hashchange", () => {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.closest("[data-category][hidden]")) {
+        filterBy("all");
+        target.scrollIntoView();
+      }
+    });
   }
 
   function initCart() {
-    const openButtons = [...document.querySelectorAll("[data-cart-open]")];
-    const countBadges = [...document.querySelectorAll("[data-cart-count]")];
     const drawer = document.querySelector("#cart-drawer");
-    const backdrop = document.querySelector("[data-cart-backdrop]");
-    const closeBtn = drawer?.querySelector("[data-cart-close]");
-    const listEl = drawer?.querySelector("[data-cart-list]");
-    const emptyEl = drawer?.querySelector("[data-cart-empty]");
-    const summaryCountEl = drawer?.querySelector("[data-cart-summary-count]");
-    const fieldsEl = drawer?.querySelector("[data-cart-checkout-fields]");
-    const footerEl = drawer?.querySelector("[data-cart-footer]");
-    const subtotalEl = drawer?.querySelector("[data-cart-subtotal]");
-    const checkoutLink = drawer?.querySelector("[data-cart-checkout]");
-    const clearBtn = drawer?.querySelector("[data-cart-clear]");
-    const liveEl = drawer?.querySelector("[data-cart-live]");
-    const toastEl = document.querySelector("[data-cart-toast]");
-    const nameInput = drawer?.querySelector("[data-cart-name]");
-    const noteInput = drawer?.querySelector("[data-cart-note]");
-    const fulfillmentRadios = drawer ? [...drawer.querySelectorAll('input[name="cart-fulfillment"]')] : [];
-
+    const list = drawer.querySelector("[data-cart-list]");
+    const empty = drawer.querySelector("[data-cart-empty]");
+    const checkout = drawer.querySelector("[data-cart-checkout]");
+    const clearButton = drawer.querySelector("[data-cart-clear]");
+    const confirm = drawer.querySelector("[data-confirm]");
+    const cancelButton = drawer.querySelector("[data-cancel]");
+    const closeButton = drawer.querySelector("[data-cart-close]");
+    const nameInput = drawer.querySelector("[data-cart-name]");
+    const noteInput = drawer.querySelector("[data-cart-note]");
+    const toast = document.querySelector("[data-cart-toast]");
+    const cartTrigger = document.querySelector(".cart-trigger");
+    const live = drawer.querySelector("[data-cart-live]");
+    const hasEstimate = () => items.some((item) => item.isCustomNoel);
     let items = [];
-    let lastTrigger = null;
-    let toastTimer = 0;
+    let toastTimer;
 
     function clampQty(n) {
       const parsed = Number.parseInt(n, 10);
@@ -190,7 +234,7 @@
     function hydrateItem(raw) {
       if (!raw || typeof raw !== "object") return null;
       const qty = clampQty(raw.qty);
-      if (raw.type === "product" && typeof raw.id === "string" && catalogProducts[raw.id]) {
+      if (raw.type === "product" && typeof raw.id === "string" && Object.hasOwn(catalogProducts, raw.id)) {
         const prod = catalogProducts[raw.id];
         return {
           key: `product:${prod.id}`,
@@ -203,19 +247,19 @@
         };
       }
       if (raw.type === "hamper") {
-        const evald = evaluateHamperConfig(raw.tier, raw.boxSize, raw.cookies);
-        if (!evald) return null;
+        const config = evaluateHamperConfig(raw.tier, raw.boxSize, raw.cookies);
+        if (!config) return null;
         return {
-          key: evald.configKey,
+          key: config.configKey,
           type: "hamper",
-          tier: evald.tierKey,
-          boxSize: evald.boxSize,
-          cookies: evald.cookies,
-          name: `Hampers ${evald.tierLabel} (${evald.boxDesc})`,
-          meta: `${evald.mix} · ${evald.summary}`,
-          waDetail: `${evald.tierLabel}, ${evald.boxDesc}, ${evald.mix}: ${evald.summary}`,
-          unitPrice: evald.unitPrice,
-          isCustomNoel: evald.isCustomNoel,
+          tier: config.tierKey,
+          boxSize: config.boxSize,
+          cookies: config.cookies,
+          name: `Hampers ${config.tierLabel} (${config.boxDesc})`,
+          meta: `${config.mix} · ${config.summary}`,
+          waDetail: `${config.tierLabel}, ${config.boxDesc}, ${config.mix}: ${config.summary}`,
+          unitPrice: config.unitPrice,
+          isCustomNoel: config.isCustomNoel,
           qty,
         };
       }
@@ -263,10 +307,6 @@
       }
     }
 
-    function getFulfillment() {
-      return fulfillmentRadios.find((r) => r.checked)?.value || "Ambil sendiri";
-    }
-
     function getSubtotal() {
       return items.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
     }
@@ -296,7 +336,7 @@
       }
 
       lines.push("");
-      lines.push(`Subtotal: ${formatRupiah(getSubtotal())}`);
+      lines.push(`Subtotal${hasEstimate() ? " (estimasi)" : ""}: ${formatRupiah(getSubtotal())}`);
 
       const customerName = nameInput?.value.trim() || "";
       const customerNote = noteInput?.value.trim() || "";
@@ -309,229 +349,172 @@
       return waHref(lines.join("\n"));
     }
 
-    function announce(message) {
-      if (liveEl) liveEl.textContent = message;
-      if (!toastEl) return;
-      toastEl.textContent = message;
-      toastEl.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.hidden = true;
-      }, 2400);
+    function refreshOrder() {
+      checkout.href = buildCartWhatsAppHref();
     }
 
-    function syncCheckoutHref() {
-      if (checkoutLink) checkoutLink.href = buildCartWhatsAppHref();
+    function showClearPrompt(show) {
+      clearButton.hidden = show;
+      confirm.hidden = !show;
+    }
+
+    function lineRow(item, index) {
+      // Only validated product keys and catalog data are rendered as markup.
+      const row = document.createElement("li");
+      row.className = "cart-line";
+      row.dataset.index = index;
+      const thumbnail = item.type === "hamper" ? "hamper-large" : item.id;
+      const total = formatRupiah(item.unitPrice * item.qty);
+      row.innerHTML = `
+        <img src="assets/collection/${thumbnail}-thumb.webp" width="84" height="84" alt="">
+        <div>
+          <div class="line-top">
+            <h3>${item.name}</h3>
+            <button type="button" data-action="remove" aria-label="Hapus ${item.name}">${icon("trash")}</button>
+          </div>
+          <p>${item.meta}${item.isCustomNoel ? " · Harga estimasi" : ""}</p>
+          <div class="line-controls">
+            <div class="qty">
+              <button type="button" data-action="less" aria-label="Kurangi ${item.name}" ${item.qty === 1 ? "disabled" : ""}>${icon("minus")}</button>
+              <span>${item.qty}</span>
+              <button type="button" data-action="more" aria-label="Tambah ${item.name}" ${item.qty === 99 ? "disabled" : ""}>${icon("plus")}</button>
+            </div>
+            <strong>${total}</strong>
+          </div>
+        </div>`;
+      return row;
     }
 
     function renderCart() {
-      const totalCount = getTotalCount();
-      const subtotal = getSubtotal();
-
-      for (const badge of countBadges) badge.textContent = String(totalCount);
-      for (const btn of openButtons) {
-        btn.setAttribute("aria-label", `Buka keranjang, ${totalCount} item`);
-      }
-
-      if (summaryCountEl) summaryCountEl.textContent = `${totalCount} item`;
-      if (subtotalEl) subtotalEl.textContent = formatRupiah(subtotal);
-
-      const isEmpty = items.length === 0;
-      if (emptyEl) emptyEl.hidden = !isEmpty;
-      if (listEl) listEl.hidden = isEmpty;
-      if (fieldsEl) fieldsEl.hidden = isEmpty;
-      if (footerEl) footerEl.hidden = isEmpty;
-
-      if (listEl) {
-        listEl.innerHTML = "";
-        for (const item of items) {
-          const li = document.createElement("li");
-          li.className = "cart-item";
-          li.dataset.cartKey = item.key;
-
-          const top = document.createElement("div");
-          top.className = "cart-item-top";
-
-          const info = document.createElement("div");
-          const titleEl = document.createElement("p");
-          titleEl.className = "cart-item-title";
-          titleEl.textContent = item.name;
-          const metaEl = document.createElement("p");
-          metaEl.className = "cart-item-meta";
-          metaEl.textContent = `${item.meta} · ${formatRupiah(item.unitPrice)}`;
-          info.append(titleEl, metaEl);
-
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.className = "cart-item-remove";
-          removeBtn.dataset.cartRemove = item.key;
-          removeBtn.textContent = "Hapus";
-          removeBtn.setAttribute("aria-label", `Hapus ${item.name} dari keranjang`);
-
-          top.append(info, removeBtn);
-
-          const bottom = document.createElement("div");
-          bottom.className = "cart-item-bottom";
-
-          const qtyWrap = document.createElement("div");
-          qtyWrap.className = "qty-control";
-
-          const decBtn = document.createElement("button");
-          decBtn.type = "button";
-          decBtn.dataset.cartDelta = "-1";
-          decBtn.dataset.cartItem = item.key;
-          decBtn.textContent = "−";
-          decBtn.setAttribute("aria-label", `Kurangi jumlah ${item.name}`);
-
-          const qtySpan = document.createElement("span");
-          qtySpan.textContent = String(item.qty);
-          qtySpan.setAttribute("aria-label", `Jumlah ${item.qty}`);
-
-          const incBtn = document.createElement("button");
-          incBtn.type = "button";
-          incBtn.dataset.cartDelta = "1";
-          incBtn.dataset.cartItem = item.key;
-          incBtn.textContent = "+";
-          incBtn.setAttribute("aria-label", `Tambah jumlah ${item.name}`);
-
-          qtyWrap.append(decBtn, qtySpan, incBtn);
-
-          const lineTotal = document.createElement("strong");
-          lineTotal.className = "cart-line-total";
-          lineTotal.textContent = formatRupiah(item.unitPrice * item.qty);
-
-          bottom.append(qtyWrap, lineTotal);
-          li.append(top, bottom);
-          listEl.appendChild(li);
-        }
-      }
-
-      syncCheckoutHref();
+      const count = getTotalCount();
+      const estimate = hasEstimate();
+      cartTrigger.querySelector("[data-cart-count]").textContent = count;
+      cartTrigger.setAttribute("aria-label", `Keranjang, ${count} item`);
+      drawer.querySelector("[data-cart-summary-count]").textContent = `${count} item`;
+      drawer.querySelector("[data-cart-subtotal]").textContent = formatRupiah(getSubtotal());
+      drawer.querySelector(".subtotal span").textContent = estimate ? "Estimasi subtotal" : "Subtotal";
+      drawer.querySelector("[data-cart-disclaimer]").textContent = estimate
+        ? "Harga hampers dengan lebih dari dua kue Noel perlu dikonfirmasi lewat WhatsApp."
+        : "Ketersediaan dan total akhir dikonfirmasi lewat WhatsApp.";
+      drawer.querySelector("[data-cart-checkout-fields]").hidden = count === 0;
+      drawer.querySelector("[data-cart-footer]").hidden = count === 0;
+      empty.hidden = count > 0;
+      showClearPrompt(false);
+      list.replaceChildren(...items.map(lineRow));
+      refreshOrder();
     }
 
-    function openCart(trigger = null) {
-      if (!drawer || !backdrop) return;
-      lastTrigger = trigger || document.activeElement;
-      drawer.hidden = false;
-      backdrop.hidden = false;
-      document.body.classList.add("cart-open");
-      for (const btn of openButtons) btn.setAttribute("aria-expanded", "true");
-      closeBtn?.focus();
-    }
-
-    function closeCart() {
-      if (!drawer || !backdrop || drawer.hidden) return;
-      drawer.hidden = true;
-      backdrop.hidden = true;
-      document.body.classList.remove("cart-open");
-      for (const btn of openButtons) btn.setAttribute("aria-expanded", "false");
-      if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
-      lastTrigger = null;
-    }
-
-    function addProduct(productId) {
-      const hydrated = hydrateItem({ type: "product", id: productId, qty: 1 });
-      if (!hydrated) return false;
-      const existing = items.find((item) => item.key === hydrated.key);
-      if (existing) existing.qty = clampQty(existing.qty + 1);
-      else items.push(hydrated);
+    function saveChanges() {
       saveCart();
       renderCart();
-      announce(`${hydrated.name} ditambahkan ke keranjang`);
-      return true;
+      live.textContent = items.length
+        ? `${getTotalCount()} item. Subtotal ${formatRupiah(getSubtotal())}.`
+        : "Keranjang kosong.";
     }
 
-    function addHamper({ tier, boxSize, cookies }) {
-      const hydrated = hydrateItem({ type: "hamper", tier, boxSize, cookies, qty: 1 });
-      if (!hydrated) return false;
-      const existing = items.find((item) => item.key === hydrated.key);
-      if (existing) existing.qty = clampQty(existing.qty + 1);
-      else items.push(hydrated);
-      saveCart();
-      renderCart();
-      announce(`${hydrated.name} ditambahkan ke keranjang`);
-      return true;
+    function dismissToast() {
+      clearTimeout(toastTimer);
+      toast.hidden = true;
     }
 
-    function updateQty(key, delta) {
-      const idx = items.findIndex((item) => item.key === key);
-      if (idx < 0) return;
-      const nextQty = items[idx].qty + delta;
-      if (nextQty <= 0) {
-        items.splice(idx, 1);
-      } else {
-        items[idx].qty = clampQty(nextQty);
-      }
-      saveCart();
-      renderCart();
+    function notify(message) {
+      clearTimeout(toastTimer);
+      toast.hidden = false;
+      toast.querySelector("[data-toast-message]").textContent = message;
+      toastTimer = setTimeout(() => {
+        if (!toast.matches(":hover, :focus-within")) dismissToast();
+      }, 4200);
     }
 
-    function removeItem(key) {
-      const idx = items.findIndex((item) => item.key === key);
-      if (idx < 0) return;
-      items.splice(idx, 1);
-      saveCart();
-      renderCart();
-    }
-
-    for (const btn of openButtons) {
-      btn.addEventListener("click", () => openCart(btn));
-    }
-    closeBtn?.addEventListener("click", closeCart);
-    backdrop?.addEventListener("click", closeCart);
-
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && drawer && !drawer.hidden) {
-        event.preventDefault();
-        closeCart();
-      }
-    });
-
-    listEl?.addEventListener("click", (event) => {
-      const deltaBtn = event.target.closest("[data-cart-delta]");
-      if (deltaBtn) {
-        updateQty(deltaBtn.dataset.cartItem, Number(deltaBtn.dataset.cartDelta));
+    function add(raw) {
+      const item = hydrateItem({ ...raw, qty: 1 });
+      if (!item) return;
+      const existing = items.find(({ key }) => key === item.key);
+      if (existing?.qty === 99) {
+        notify("Maksimal 99 per item.");
         return;
       }
-      const removeBtn = event.target.closest("[data-cart-remove]");
-      if (removeBtn) {
-        removeItem(removeBtn.dataset.cartRemove);
-      }
-    });
-
-    clearBtn?.addEventListener("click", () => {
-      items = [];
-      saveCart();
-      renderCart();
-      announce("Keranjang dikosongkan");
-    });
-
-    for (const radio of fulfillmentRadios) {
-      radio.addEventListener("change", syncCheckoutHref);
+      if (existing) existing.qty++;
+      else items.push(item);
+      saveChanges();
+      const label = item.type === "hamper" ? "Hampers" : item.name;
+      notify(`${label} ditambahkan.`);
     }
-    nameInput?.addEventListener("input", syncCheckoutHref);
-    noteInput?.addEventListener("input", syncCheckoutHref);
 
-    for (const btn of document.querySelectorAll("[data-add-product]")) {
-      btn.addEventListener("click", () => {
-        addProduct(btn.dataset.addProduct);
+    for (const button of document.querySelectorAll("[data-cart-open]")) {
+      button.addEventListener("click", () => {
+        // A toast disappears as the dialog opens. Return focus to the permanent trigger.
+        if (toast.contains(button)) cartTrigger.focus({ preventScroll: true });
+        dismissToast();
+        drawer.showModal();
+        drawer.querySelector(".drawer-body").scrollTop = 0;
+        showClearPrompt(false);
       });
+    }
+    for (const button of document.querySelectorAll("[data-add-product]")) {
+      button.addEventListener("click", () => add({ type: "product", id: button.dataset.addProduct }));
+    }
+
+    closeButton.addEventListener("click", () => drawer.close());
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer) drawer.close();
+    });
+    drawer.querySelector("[data-cart-browse]").addEventListener("click", () => drawer.close());
+    clearButton.addEventListener("click", () => {
+      showClearPrompt(true);
+      cancelButton.focus();
+    });
+    cancelButton.addEventListener("click", () => {
+      showClearPrompt(false);
+      clearButton.focus();
+    });
+    drawer.querySelector("[data-delete]").addEventListener("click", () => {
+      items = [];
+      saveChanges();
+      drawer.querySelector("[data-cart-browse]").focus();
+    });
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const index = Number(button.closest("li").dataset.index);
+      const item = items[index];
+      const action = button.dataset.action;
+      if (action === "remove") items.splice(index, 1);
+      else item.qty = clampQty(item.qty + (action === "more" ? 1 : -1));
+      saveChanges();
+      const row = list.children[Math.min(index, items.length - 1)];
+      const focus = row?.querySelector(`[data-action="${action}"]:enabled`)
+        || row?.querySelector(".qty button:enabled") || drawer.querySelector("[data-cart-browse]");
+      focus.focus({ preventScroll: true });
+    });
+    nameInput.addEventListener("input", refreshOrder);
+    noteInput.addEventListener("input", refreshOrder);
+    checkout.addEventListener("click", refreshOrder);
+    toast.addEventListener("pointerleave", () => {
+      if (!toast.matches(":focus-within")) toastTimer = setTimeout(dismissToast, 2400);
+    });
+    toast.addEventListener("focusout", (event) => {
+      if (!toast.contains(event.relatedTarget)) dismissToast();
+    });
+
+    function restore() {
+      loadCart();
+      renderCart();
     }
 
     window.addEventListener("storage", (event) => {
-      if (event.key === CART_STORAGE_KEY) {
-        loadCart();
-        renderCart();
-      }
+      if (event.key === CART_STORAGE_KEY || event.key === null) restore();
     });
-
-    loadCart();
-    renderCart();
-
-    return { addProduct, addHamper, openCart, closeCart };
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) restore();
+    });
+    restore();
+    return add;
   }
 
-  const cartApi = initCart();
+  document.documentElement.classList.add("ready");
+  initNavigation();
+  const addToCart = initCart();
 
   function initHamperBuilder() {
     const section = document.querySelector("#hampers");
@@ -684,7 +667,7 @@
 
     addCartBtn?.addEventListener("click", () => {
       if (slots.some((id) => !id)) return;
-      cartApi.addHamper({ tier: tierKey, boxSize, cookies: [...slots] });
+      addToCart({ type: "hamper", tier: tierKey, boxSize, cookies: [...slots] });
     });
 
     for (const btn of tierButtons) {
@@ -773,8 +756,28 @@
 
   if (!showcase || !film || !stage || !title || !description || !price || !unit || !order) return;
 
+  // Let the actual crossfading backdrop show through until content scrolls behind the bar.
+  const header = document.querySelector(".site-header");
+  let menuOffset;
+  function measureHeader() {
+    // Include the small gap reserved above anchored sections.
+    menuOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || header.offsetHeight;
+    syncHeader();
+  }
+  function syncHeader() {
+    const bounds = film.getBoundingClientRect();
+    const mobile = mobileLayout.matches;
+    header.classList.toggle("over-showcase", mobile ? bounds.bottom >= window.innerHeight - 1 : bounds.bottom > menuOffset + 1);
+    header.classList.toggle("at-stage-top", bounds.top >= -1);
+  }
+  window.addEventListener("scroll", syncHeader, { passive: true });
+  window.addEventListener("pageshow", measureHeader);
+  const headerObserver = new ResizeObserver(measureHeader);
+  headerObserver.observe(header);
+  headerObserver.observe(film);
+  measureHeader();
+
   const status = document.querySelector("[data-slide-status]");
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const selectors = [...showcase.querySelectorAll("[data-slide]")];
   const steps = showcase.querySelectorAll("[data-slide-step]");
   const scenes = products.map((product) => {
@@ -876,7 +879,7 @@
   showcaseAddBtn?.addEventListener("click", () => {
     const active = products[currentIndex];
     if (active && catalogProducts[active.id]) {
-      cartApi.addProduct(active.id);
+      addToCart({ type: "product", id: active.id });
     }
   });
 
@@ -885,6 +888,9 @@
     if (!product) return;
     const changed = currentIndex !== index || showcase.dataset.product !== product.id;
     currentIndex = index;
+    if (changed || !header.style.getPropertyValue("--scene-color")) {
+      header.style.setProperty("--scene-color", `var(--${product.id}-stage)`);
+    }
 
     const hasPublishedPrice = Boolean(catalogProducts[product.id]);
 
@@ -895,7 +901,6 @@
       price.textContent = product.price;
       unit.textContent = product.unit;
       order.href = orderHref(product);
-      if (themeMeta) themeMeta.setAttribute("content", product.themeColor);
 
       if (showcaseAddBtn) {
         showcaseAddBtn.hidden = !hasPublishedPrice;
@@ -1284,8 +1289,6 @@
   function measureStory() {
     measureFrame = 0;
     const viewport = document.documentElement.clientHeight;
-    const width = window.innerWidth;
-
     if (reducedMotion.matches) {
       clearScrollLock();
       clearManualTween();
@@ -1297,7 +1300,7 @@
     }
 
     // Keep native vertical scrolling on phones
-    if (width <= 700) {
+    if (mobileLayout.matches) {
       clearScrollLock();
       showcase.removeAttribute("data-scroll-story");
       showcase.removeAttribute("data-compact");
@@ -1346,17 +1349,6 @@
     pointerY = 0;
     scheduleMeasurement();
   });
-
-  // Keep fixed navbar readable once scrolled past the dark hero showcase
-  const siteHeader = document.querySelector(".site-header");
-  function syncHeaderBackdrop() {
-    if (!siteHeader || !showcase) return;
-    const rect = showcase.getBoundingClientRect();
-    siteHeader.classList.toggle("is-scrolled", rect.bottom <= 72);
-  }
-  window.addEventListener("scroll", syncHeaderBackdrop, { passive: true });
-  window.addEventListener("resize", syncHeaderBackdrop, { passive: true });
-  syncHeaderBackdrop();
 
   // Initial state & measurement
   syncProductUI(currentIndex, { announce: false });
