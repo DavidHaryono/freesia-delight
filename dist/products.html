@@ -58,18 +58,27 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="menu frame" id="menu" aria-labelledby="menu-title" tabindex="-1">
-      <div class="section-heading">
-        <h1 id="menu-title">Produk Kami</h1>
-        <a class="schedule" href="cara-pesan.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Pre-order setiap Sabtu</a>
+    <section class="catalog-hero" aria-labelledby="menu-title">
+      <div class="frame">
+        <div class="catalog-hero-top">
+          <div>
+            <p class="catalog-kicker">Bakery Rumahan · Solo</p>
+            <h1 id="menu-title">Produk Kami</h1>
+            <p class="catalog-lead">Dipanggang segar dengan butter Wijsman dan bahan pilihan untuk dinikmati bersama keluarga maupun sebagai hantaran istimewa.</p>
+          </div>
+          <a class="schedule catalog-schedule" href="cara-pesan.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Pre-order setiap Sabtu</a>
+        </div>
+        <div class="filters js-only" role="group" aria-label="Kategori produk">
+          <button type="button" aria-pressed="true" data-filter="all">Semua</button>
+          <button type="button" aria-pressed="false" data-filter="pilihan">Pilihan</button>
+          <button type="button" aria-pressed="false" data-filter="cookies">Kue kering</button>
+          <a href="hampers.html">Hampers <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </div>
+        <p class="visually-hidden" role="status" data-filter-result></p>
       </div>
-      <div class="filters js-only" role="group" aria-label="Kategori produk">
-        <button type="button" aria-pressed="true" data-filter="all">Semua</button>
-        <button type="button" aria-pressed="false" data-filter="pilihan">Pilihan</button>
-        <button type="button" aria-pressed="false" data-filter="cookies">Kue kering</button>
-        <a href="hampers.html">Hampers <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
-      </div>
-      <p class="visually-hidden" role="status" data-filter-result></p>
+    </section>
+
+    <section class="menu frame" id="menu" tabindex="-1" aria-label="Daftar produk">
       <div data-category="pilihan">
         <h2 class="visually-hidden">Produk pilihan</h2>
         <div class="featured-grid">
