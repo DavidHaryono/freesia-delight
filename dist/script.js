@@ -151,45 +151,45 @@
   const mobileLayout = matchMedia("(max-width: 800px), (max-width: 1050px) and (max-height: 500px) and (pointer: coarse)");
 
   function initNavigation() {
+    const header = document.querySelector(".site-header");
     const dock = document.querySelector(".nav-dock");
-    const links = [...dock.querySelectorAll("a")];
-    const active = dock.querySelector('[aria-current="page"]');
-    const index = links.indexOf(active);
-    const marker = dock.querySelector(".tab-marker");
+    const nav = document.querySelector("#site-nav");
+    const toggle = document.querySelector("[data-nav-toggle]");
+    const links = dock ? [...dock.querySelectorAll("a")] : [];
+    const active = dock?.querySelector('[aria-current="page"]');
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const lastTab = "freesia:last-tab";
-    dock.style.setProperty("--tab", index);
 
-    function arrive() {
-      let from = index;
-      try {
-        const previous = sessionStorage.getItem(lastTab);
-        if (previous !== null) from = Number(previous);
-        sessionStorage.setItem(lastTab, String(index));
-      } catch {
-        // The navigation also works with storage disabled.
-      }
-      if (!mobileLayout.matches || reduced.matches || !Number.isInteger(from) ||
-          from < 0 || from >= links.length || from === index) return;
+    if (header && toggle && nav) {
+      const setOpen = (open) => {
+        header.classList.toggle("nav-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+      };
 
-      const distance = links[from].getBoundingClientRect().left - active.getBoundingClientRect().left;
-      marker.animate([
-        { transform: `translateX(${distance}px)` },
-        { transform: "translateX(0)" },
-      ], { duration: 320, easing: "cubic-bezier(.2,.8,.25,1)" });
-      active.querySelector(".icon").animate([
-        { transform: "scale(.86)" },
-        { transform: "translateY(-3px) scale(1.1)", offset: .52 },
-        { transform: "none" },
-      ], { duration: 300, easing: "ease-out" });
+      toggle.addEventListener("click", () => {
+        setOpen(!header.classList.contains("nav-open"));
+      });
+
+      nav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) setOpen(false);
+      });
+
+      document.addEventListener("click", (event) => {
+        if (header.classList.contains("nav-open") && !header.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && header.classList.contains("nav-open")) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
     }
-    arrive();
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) arrive();
-    });
 
     // A second tap on the current tab returns to the top without resetting a form.
-    active.addEventListener("click", (event) => {
+    active?.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       window.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
