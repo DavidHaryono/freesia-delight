@@ -164,6 +164,7 @@
         header.classList.toggle("nav-open", open);
         toggle.setAttribute("aria-expanded", String(open));
         toggle.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+        document.body.style.overflow = open ? "hidden" : "";
       };
 
       toggle.addEventListener("click", () => {
@@ -187,6 +188,36 @@
         }
       });
     }
+
+    // Swipe left/right on mobile to switch between navbar tabs without interfering with hero or gallery swipes
+    const tabLinks = [...document.querySelectorAll(".site-nav a, .header-tools .cart-trigger")];
+    const currentTabIndex = tabLinks.findIndex((el) => el.getAttribute("aria-current") === "page");
+    let navSwipe = null;
+
+    document.addEventListener("pointerdown", (event) => {
+      if (!mobileLayout.matches || !event.isPrimary || currentTabIndex < 0) return;
+      if (event.target.closest("#showcase-image, [data-carousel-viewport], input, textarea, select")) return;
+      navSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now() };
+    });
+
+    document.addEventListener("pointerup", (event) => {
+      if (!navSwipe || navSwipe.id !== event.pointerId) return;
+      const dx = event.clientX - navSwipe.x;
+      const dy = event.clientY - navSwipe.y;
+      const dt = performance.now() - navSwipe.t;
+      navSwipe = null;
+
+      if (dt > 650 || Math.abs(dx) < 68 || Math.abs(dx) < Math.abs(dy) * 1.65) return;
+      const step = dx < 0 ? 1 : -1;
+      const nextIndex = currentTabIndex + step;
+      if (nextIndex < 0 || nextIndex >= tabLinks.length) return;
+      const targetHref = tabLinks[nextIndex].getAttribute("href");
+      if (targetHref) window.location.href = targetHref;
+    });
+
+    document.addEventListener("pointercancel", (event) => {
+      if (navSwipe?.id === event.pointerId) navSwipe = null;
+    });
 
     // A second tap on the current tab returns to the top without resetting a form.
     active?.addEventListener("click", (event) => {
