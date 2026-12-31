@@ -1506,7 +1506,7 @@ body:has(.showcase) .site-header {
     color: color-mix(in srgb, var(--nav-gold) 68%, transparent);
   }
 
-  .inner-page main {
+  body:not(:has(.showcase)) main {
     padding-top: var(--header);
   }
 
