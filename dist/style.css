@@ -1272,11 +1272,23 @@ body:has(.showcase) .site-header {
   }
 
   .site-header.nav-open {
+    inset: 0 !important;
+    border-radius: 0 !important;
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  .site-header.nav-open .frame.bar {
+    padding: calc(14px + env(safe-area-inset-top)) 20px 4px 28px;
+  }
+
+  .site-header.nav-open .wordmark,
+  .site-header.nav-open .header-tools {
+    position: relative;
+    z-index: 32;
   }
 
   .site-header .frame.bar {
@@ -1433,6 +1445,7 @@ body:has(.showcase) .site-header {
     counter-increment: navnum;
     display: flex;
     align-items: baseline;
+    justify-content: flex-start;
     gap: 14px;
     padding: 16px 4px;
     min-height: 54px;
