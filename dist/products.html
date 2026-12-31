@@ -32,38 +32,38 @@
     <symbol id="icon-products" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="icon-guide" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 11h8m-8 5h5"/><rect x="8" y="2" width="8" height="5" rx="2"/></symbol>
   </svg>
-  <a class="skip" href="#menu">Lewati ke menu produk</a>
+  <a class="skip" href="#main">Lewati ke konten</a>
   <header class="site-header">
     <div class="frame bar">
       <a class="wordmark" href="index.html" aria-label="Freesia Delight, beranda"><span class="brand-script">Freesia</span><span class="brand-small">Delight</span></a>
       <div class="nav-dock">
+        <span class="tab-marker" aria-hidden="true"></span>
         <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
           <a href="index.html"><svg class="icon" aria-hidden="true"><use href="#icon-home"/></svg>Beranda</a>
-          <a href="#menu" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-products"/></svg><span>Produk<span class="desktop-only"> Kami</span></span></a>
-          <a href="#hampers"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>Hampers</a>
-          <a href="#pesan"><svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg>Cara Pesan</a>
+          <a href="products.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-products"/></svg><span>Produk<span class="desktop-only"> Kami</span></span></a>
+          <a href="hampers.html"><svg class="icon" aria-hidden="true"><use href="#icon-gift"/></svg>Hampers</a>
+          <a href="cara-pesan.html"><svg class="icon" aria-hidden="true"><use href="#icon-guide"/></svg>Cara Pesan</a>
         </nav>
-        <div class="header-tools js-only">
-          <button class="cart-trigger" data-cart-open type="button" aria-haspopup="dialog" aria-controls="cart-drawer">
+        <div class="header-tools">
+          <a class="cart-trigger" href="cart.html">
             <svg class="icon" aria-hidden="true"><use href="#icon-bag"/></svg> <span>Keranjang</span> <span data-cart-count>0</span>
-          </button>
+          </a>
         </div>
       </div>
     </div>
   </header>
 
-  <main>
-
+  <main id="main" tabindex="-1">
     <section class="menu frame" id="menu" aria-labelledby="menu-title" tabindex="-1">
       <div class="section-heading">
         <h1 id="menu-title">Produk Kami</h1>
-        <a class="schedule" href="#pesan"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Pre-order setiap Sabtu</a>
+        <a class="schedule" href="cara-pesan.html"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"/></svg> Pre-order setiap Sabtu</a>
       </div>
       <div class="filters js-only" role="group" aria-label="Kategori produk">
         <button type="button" aria-pressed="true" data-filter="all">Semua</button>
         <button type="button" aria-pressed="false" data-filter="pilihan">Pilihan</button>
         <button type="button" aria-pressed="false" data-filter="cookies">Kue kering</button>
-        <a href="#hampers">Hampers <svg class="icon down" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        <a href="hampers.html">Hampers <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
       </div>
       <p class="visually-hidden" role="status" data-filter-result></p>
       <div data-category="pilihan">
@@ -141,114 +141,6 @@
       </div>
       <p class="illustration-note">Gambar produk merupakan ilustrasi.</p>
     </section>
-
-    <section class="hamper" id="hampers" aria-labelledby="hamper-title">
-      <div class="hamper-stage">
-        <div class="hamper-builder" data-hamper-builder data-box-size="4" data-box-tier="classic">
-          <div class="hamper-controls-row">
-            <div class="hamper-tier-tabs" role="group" aria-label="Pilih varian butter hampers">
-              <button type="button" data-hamper-tier="classic" aria-pressed="true">Classic</button>
-              <button type="button" data-hamper-tier="premium" aria-pressed="false">Premium Wijsman</button>
-            </div>
-            <div class="hamper-size-tabs" role="group" aria-label="Pilih ukuran box hampers">
-              <button type="button" data-hamper-size="2" aria-pressed="false"><strong>Box of 2</strong><span>Petit</span></button>
-              <button type="button" data-hamper-size="3" aria-pressed="false"><strong>Box of 3</strong><span>Medium</span></button>
-              <button type="button" data-hamper-size="4" aria-pressed="true"><strong>Box of 4</strong><span>Large</span></button>
-            </div>
-          </div>
-
-          <div class="gift-box" data-gift-box>
-            <div class="gift-box-lid" aria-hidden="true"><span>Freesia Delight</span></div>
-            <div class="gift-box-tray" data-gift-tray>
-              <button type="button" class="hamper-slot is-empty" data-slot="0" aria-label="Slot 1 kosong"><span>Slot 1</span><small>Pilih kue</small></button>
-              <button type="button" class="hamper-slot is-empty" data-slot="1" aria-label="Slot 2 kosong"><span>Slot 2</span><small>Pilih kue</small></button>
-              <button type="button" class="hamper-slot is-empty" data-slot="2" aria-label="Slot 3 kosong"><span>Slot 3</span><small>Pilih kue</small></button>
-              <button type="button" class="hamper-slot is-empty" data-slot="3" aria-label="Slot 4 kosong"><span>Slot 4</span><small>Pilih kue</small></button>
-            </div>
-          </div>
-
-          <div class="hamper-tray-meta">
-            <p class="hamper-status" data-hamper-status aria-live="polite">0 / 4 terisi · Pilih kue dari Noel atau Merry Series</p>
-            <button type="button" class="hamper-clear" data-hamper-clear hidden>Kosongkan box</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="hamper-intro">
-        <h2 id="hamper-title" data-reveal>Hampers untuk berbagi</h2>
-        <p data-reveal>Pilih varian <strong>Classic</strong> atau <strong>Premium Wijsman</strong> dan ukuran box (isi 2, 3, atau 4). Harga otomatis dihitung berdasarkan kombinasi Noel &amp; Merry Series dan terisi di WhatsApp.</p>
-      </div>
-
-      <div class="hamper-controls">
-        <div class="hamper-series-group">
-          <p class="series-heading"><span class="series-badge is-noel">Noel Series</span> Savory &amp; Signature Classics</p>
-          <div class="hamper-picker" role="group" aria-label="Pilih kue Noel Series">
-            <button type="button" class="picker-item" data-hamper-cookie="kastengel">
-              <img src="assets/kastengel-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Kastengel</strong><small>Noel Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="nastar-box">
-              <img src="assets/nastar-box-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Nastar</strong><small>Noel Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="chocolate-rum">
-              <img src="assets/chocolate-rum-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Chocolate Rum</strong><small>Noel Series</small></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="hamper-series-group">
-          <p class="series-heading"><span class="series-badge is-merry">Merry Series</span> Sweet &amp; Festive Treats</p>
-          <div class="hamper-picker" role="group" aria-label="Pilih kue Merry Series">
-            <button type="button" class="picker-item" data-hamper-cookie="palm-cheese">
-              <img src="assets/palm-cheese-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Palm Cheese</strong><small>Merry Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="putri-salju">
-              <img src="assets/putri-salju-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Putri Salju</strong><small>Merry Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="kue-kismis">
-              <img src="assets/kue-kacang-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Kue Kismis</strong><small>Merry Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="choco-butter">
-              <img src="assets/chocolate-rum-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Choco Butter</strong><small>Merry Series</small></span>
-            </button>
-            <button type="button" class="picker-item" data-hamper-cookie="kue-kenari">
-              <img src="assets/kue-kacang-photo.webp" alt="" width="80" height="80" loading="lazy">
-              <span><strong>Kue Kenari</strong><small>Merry Series</small></span>
-            </button>
-          </div>
-        </div>
-
-        <div class="hamper-summary-bar" data-reveal>
-          <div class="hamper-price-box">
-            <span class="hamper-price-label" data-hamper-price-label>Classic · Box of 4</span>
-            <strong class="hamper-price-value" data-hamper-price>Rp340.000 – Rp380.000</strong>
-            <small class="hamper-price-note" data-hamper-price-note>Pilih isi untuk melihat harga pasti</small>
-          </div>
-          <div class="hamper-summary-actions">
-            <button type="button" class="button button-green" data-hamper-add-cart disabled>Tambah ke keranjang</button>
-            <a class="hamper-direct-wa" data-hamper-order href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight!%20Boleh%20minta%20info%20Hampers%20Classic%20Box%20of%204%20(mulai%20Rp340.000)%20untuk%20Sabtu%20mendatang%3F%20Terima%20kasih.">Pesan langsung via WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="preorder frame" id="pesan" aria-labelledby="preorder-title">
-      <div>
-        <h2 id="preorder-title">Pre-order<br>setiap Sabtu</h2>
-        <a class="button primary" href="https://wa.me/6285293468000?text=Halo%20Freesia%20Delight!%20Boleh%20minta%20info%20pre-order%20untuk%20Sabtu%20mendatang%20di%20Solo%3F%20Terima%20kasih." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-wa"/></svg> Hubungi Freesia</a>
-      </div>
-      <ol class="steps">
-        <li><h3>Pilih produk</h3><p>Masukkan pilihanmu ke keranjang atau pesan satu produk langsung lewat WhatsApp.</p></li>
-        <li><h3>Kirim pesanan</h3><p>Periksa jumlah dan isi catatan bila perlu. Buka WhatsApp, lalu kirim pesan yang sudah disiapkan.</p></li>
-        <li><h3>Konfirmasi dengan Freesia</h3><p>Kami akan mengonfirmasi ketersediaan dan total harga. Atur pengambilan atau pengiriman di Solo melalui chat.</p></li>
-      </ol>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -263,49 +155,9 @@
     </div>
   </footer>
 
-  <dialog id="cart-drawer" aria-labelledby="cart-title">
-    <div class="drawer-content">
-      <div class="drawer-header">
-        <h2 id="cart-title">Keranjang</h2>
-        <span data-cart-summary-count>0 item</span>
-        <button class="circle" type="button" data-cart-close aria-label="Tutup keranjang" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
-      </div>
-      <div class="drawer-body">
-        <div class="cart-empty" data-cart-empty>
-          <svg class="icon" aria-hidden="true"><use href="#icon-bag"/></svg>
-          <h3>Keranjang masih kosong</h3>
-          <p>Pilih kue, asinan, atau hampers untuk pesanan hari Sabtu.</p>
-          <a class="button primary" href="#menu" data-cart-browse>Lihat produk <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
-        </div>
-        <ul data-cart-list></ul>
-        <div class="cart-fields" data-cart-checkout-fields hidden>
-          <div class="clear-line">
-            <button class="underlined" type="button" data-cart-clear>Kosongkan keranjang</button>
-            <div class="confirm" data-confirm hidden>
-              <strong>Hapus semua item?</strong>
-              <button class="underlined" type="button" data-cancel>Batal</button>
-              <button class="underlined" type="button" data-delete>Hapus</button>
-            </div>
-          </div>
-          <label>Nama <span>(opsional)</span>
-            <input type="text" data-cart-name autocomplete="name" placeholder="Nama pemesan" maxlength="80">
-          </label>
-          <label>Catatan <span>(opsional)</span>
-            <textarea rows="2" data-cart-note placeholder="Misalnya, ucapan untuk kartu hampers" maxlength="500"></textarea>
-          </label>
-        </div>
-      </div>
-      <div class="drawer-bottom" data-cart-footer hidden>
-        <div class="subtotal"><span>Subtotal</span><strong data-cart-subtotal></strong></div>
-        <p data-cart-disclaimer>Ketersediaan dan total akhir dikonfirmasi lewat WhatsApp.</p>
-        <a class="button primary" data-cart-checkout href="https://wa.me/6285293468000" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-wa"/></svg> Lanjut ke WhatsApp</a>
-      </div>
-      <div class="visually-hidden" role="status" data-cart-live></div>
-    </div>
-  </dialog>
   <div class="cart-toast" data-cart-toast hidden>
     <svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> <span role="status" data-toast-message></span>
-    <button type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer">Lihat keranjang <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></button>
+    <a href="cart.html">Lihat keranjang <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
   </div>
 </body>
 </html>

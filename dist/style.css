@@ -1344,13 +1344,16 @@ body:has(.showcase) .site-header { position: fixed; inset: 0 0 auto; }
 .product-carousel-section {
   background: linear-gradient(180deg, var(--rose) 0%, var(--cream) 100%);
   padding-block: clamp(1.75rem, 4vw, 3.25rem) clamp(2.25rem, 5vw, 4rem);
+  overflow: hidden;
   border-top: 1px solid rgba(125, 54, 64, .12);
 }
 .product-carousel-head {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   align-items: flex-end;
   justify-content: space-between;
+  gap: .3rem 1rem;
   gap: .75rem 1.25rem;
   margin-bottom: 1.25rem;
 }
@@ -1399,6 +1402,10 @@ body:has(.showcase) .site-header { position: fixed; inset: 0 0 auto; }
   cursor: not-allowed;
 }
 .product-carousel {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%);
   overflow-x: auto;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
@@ -1412,6 +1419,17 @@ body:has(.showcase) .site-header { position: fixed; inset: 0 0 auto; }
   display: flex;
   gap: clamp(.8rem, 1.6vw, 1.25rem);
   width: max-content;
+  animation: productMarquee 36s linear infinite;
+  will-change: transform;
+}
+.product-carousel:hover .product-carousel-track,
+.product-carousel:focus-within .product-carousel-track {
+  animation-play-state: paused;
+}
+.product-carousel-group {
+  display: flex;
+  gap: clamp(.8rem, 1.6vw, 1.25rem);
+  padding-right: clamp(.8rem, 1.6vw, 1.25rem);
 }
 .carousel-card {
   display: block;
@@ -1456,6 +1474,10 @@ body:has(.showcase) .site-header { position: fixed; inset: 0 0 auto; }
     transform: translateY(-4px);
     box-shadow: 0 14px 26px rgba(56, 24, 30, .13);
   }
+}
+@keyframes productMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 .hamper-price-box { display: grid; gap: .08rem; }
 .hamper-price-label { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b1d28; }
@@ -1600,6 +1622,8 @@ body:has(.showcase) .site-header { position: fixed; inset: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .product-carousel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .product-carousel-group[aria-hidden="true"] { display: none; }
   .product-carousel { scroll-behavior: auto; }
   .showcase[data-scroll-story] { min-height: 0 !important; }
   .showcase[data-scroll-story] .showcase-film { position: relative !important; }
